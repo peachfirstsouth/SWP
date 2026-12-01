@@ -1,5 +1,7 @@
 # Phantom Barber
 
+![Phantom Barber](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0ZBuyrYSUMyv4KeADZMTJGZo3O9XcVP3l93PHukzuhgxYZc934C8qtwU&s=10)
+
 **Phantom Barber** is a web application for a modern barber shop, combining online appointment booking, walk-in/POS management, barber shift scheduling, and a grooming product store.
 
 ---
