@@ -10,9 +10,9 @@
 
 ## Tech Stack
 
-- **UI:** Java React
-- **API / Backend:** Java Springboot (Amazon Web Services)
-- **Database:** SQL (deployed on Amazon RDS)
+- **UI / FrontEnd:** ReactJS (deployed on Amazon EC2)
+- **API / Backend:** C# Asp .Net (deployed on Amazon EC2)
+- **Database:** MSSQL (deployed on Amazon RDS)
 
 ---
 
