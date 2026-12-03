@@ -10,7 +10,7 @@
 
 ## Tech Stack
 
-- **UI / FrontEnd:** ReactJS (deployed on Amazon EC2)
+- **UI / Frontend:** ReactJS (deployed on Amazon EC2)
 - **API / Backend:** C# Asp .Net (deployed on Amazon EC2)
 - **Database:** MSSQL (deployed on Amazon RDS)
 
