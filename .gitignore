@@ -46,7 +46,8 @@ yarn-debug.log*
 pnpm-debug.log*
 
 # Runtime uploads & logs
-uploads/
+/uploads/
+pbs-be/Pbs.Api/uploads/
 .publish/
 *.log
 logs/
