@@ -1,0 +1,529 @@
+/* "The Dark Room" Shared Layout & UI Primitives (barbershop_DESIGN.MD) */
+.shell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--header-h);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--m);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: var(--step-lead);
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.nav,
+.navSm {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.navLink {
+  font-size: var(--step-small);
+  color: var(--ink2);
+  padding: 6px 0;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--cta);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 8px;
+}
+
+.navLinkActive {
+  font-size: var(--step-small);
+  color: var(--ink);
+  padding: 6px 0;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--cta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+.menuBtn,
+.menuBtnSm,
+.consoleMenuBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.menuBtn:hover,
+.menuBtnSm:hover,
+.consoleMenuBtn:hover {
+  border-color: var(--ink2);
+  background: var(--a100);
+}
+
+.navOpen {
+  display: flex;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 48px 32px 120px;
+  flex: 1;
+}
+
+.consoleWrap {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.sidebar {
+  background: var(--a50);
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sidebarBrand {
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawerBackdrop {
+  display: none;
+}
+
+.topbarLeft,
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.topbarUser {
+  font-size: var(--step-small);
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.sidebarGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebarGroupLabel {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink3);
+  padding: 0 20px 8px;
+}
+
+.sidebarLink {
+  padding: 10px 20px;
+  font-size: var(--step-small);
+  color: var(--ink2);
+  transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.sidebarLink:hover {
+  background: var(--a100);
+  color: var(--ink);
+}
+
+.sidebarLinkActive {
+  background: var(--a100);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--cta);
+}
+
+.consoleMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.consoleTopbar {
+  height: var(--header-h);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+}
+
+.consoleBody {
+  padding: 32px;
+  max-width: 1160px;
+  width: 100%;
+}
+
+/* Shared Dark Room primitives */
+.card {
+  background: var(--surface);
+  padding: 32px;
+}
+
+.pageTitle {
+  font-size: var(--step-head);
+  line-height: 1.02;
+  margin-bottom: 12px;
+}
+
+.pageLead {
+  font-size: var(--step-lead);
+  color: var(--ink2);
+  max-width: 52ch;
+  margin: 0 0 32px;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 24px;
+  background: var(--cta);
+  color: var(--cta-ink);
+  border: 0;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  transition: background 0.18s var(--ease-out);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: var(--cta-hover);
+}
+
+.btnPrimary:disabled, .btnSecondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 24px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease-out), background 0.18s var(--ease-out);
+}
+
+.btnSecondary:hover:not(:disabled) {
+  border-color: var(--ink2);
+  background: rgba(236, 226, 205, 0.04);
+}
+
+.btnGhost {
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--cta);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.btnGhost:hover {
+  text-decoration-color: var(--ink);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.label {
+  font-size: var(--step-small);
+  color: var(--ink2);
+}
+
+.input {
+  min-height: 48px;
+  padding: 10px 14px;
+  background: var(--a50);
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  width: 100%;
+}
+
+.input:focus {
+  border-color: var(--ink2);
+  outline: 2px solid var(--a200);
+  outline-offset: 0;
+}
+
+.noticeOk {
+  padding: 14px 18px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  margin-bottom: 20px;
+}
+
+.noticeErr {
+  padding: 14px 18px;
+  background: var(--bad-bg);
+  color: var(--bad);
+  margin-bottom: 20px;
+}
+
+.noticeWarn {
+  padding: 14px 18px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  margin-bottom: 20px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: var(--step-small);
+  background: var(--surface-alt);
+  color: var(--ink2);
+}
+
+.badgeOk { background: var(--ok-bg); color: var(--ok); }
+.badgeWarn { background: var(--warn-bg); color: var(--warn); }
+.badgeBad { background: var(--bad-bg); color: var(--bad); }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  text-align: left;
+  background: var(--a50);
+  color: var(--ink2);
+  font-weight: 500;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table tr:hover td {
+  background: var(--surface-alt);
+}
+
+.formFooter {
+  margin-top: 24px;
+}
+
+.footer {
+  padding: 40px var(--m);
+  background: var(--a50);
+  color: var(--ink3);
+  font-size: var(--step-small);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+@media (max-width: 1240px) {
+  .nav {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .menuBtn {
+    display: inline-flex;
+  }
+
+  .nav {
+    display: none;
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 16px var(--m) 32px;
+    background: var(--a50);
+    overflow-y: auto;
+  }
+
+  .nav.navOpen {
+    display: flex;
+  }
+
+  .nav .navLink,
+  .nav .navLinkActive {
+    padding: 12px 14px;
+    text-decoration: none;
+  }
+
+  .nav .navLinkActive {
+    background: var(--a100);
+    box-shadow: inset 2px 0 0 var(--cta);
+  }
+
+  .nav .btnGhost {
+    align-self: flex-start;
+    padding: 12px 14px;
+  }
+
+  .nav .btnPrimary {
+    margin-top: 8px;
+    width: 100%;
+  }
+}
+
+@media (max-width: 960px) {
+  .consoleWrap {
+    grid-template-columns: 1fr;
+  }
+
+  .consoleMenuBtn {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(var(--sidebar-w), 85vw);
+    z-index: 40;
+    padding: 20px 0;
+    overflow-y: auto;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .sidebarOpen {
+    display: flex;
+  }
+
+  .drawerBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgba(8, 6, 4, 0.72);
+  }
+
+  .consoleBody,
+  .consoleTopbar {
+    padding: 16px;
+  }
+
+  .container {
+    padding: 32px 16px 80px;
+  }
+
+  .card {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .menuBtnSm {
+    display: inline-flex;
+  }
+
+  .navSm {
+    display: none;
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 16px var(--m) 24px;
+    background: var(--a50);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .navSm.navOpen {
+    display: flex;
+  }
+
+  .navSm .navLink,
+  .navSm .navLinkActive {
+    padding: 12px 14px;
+    text-decoration: none;
+  }
+
+  .navSm .navLinkActive {
+    background: var(--a100);
+    box-shadow: inset 2px 0 0 var(--cta);
+  }
+
+  .navSm .btnGhost {
+    align-self: flex-start;
+    padding: 12px 14px;
+  }
+
+  .topbarUser {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebarLink,
+  .btnPrimary,
+  .btnSecondary {
+    transition: none;
+  }
+}
