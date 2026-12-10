@@ -1,0 +1,59 @@
+/* Phantom Barber Shop — "The Dark Room" Design Tokens (barbershop_DESIGN.MD) */
+:root {
+  color-scheme: dark;
+
+  /* Core palette */
+  --bg: #14100d;
+  --surface: #1d1814;
+  --surface-alt: #241e19;
+  --a50: #1b1612;
+  --a100: #2a221c;
+  --a200: #3a3027;
+  --ink: #ece2cd;
+  --ink2: #c9bba0;
+  --ink3: #a39479;
+  --line: #2f2721;
+  --line2: #4a3e33;
+
+  /* Accent */
+  --cta: #a31d24;
+  --cta-hover: #bb2830;
+  --cta-ink: #f6ecd8;
+  --cta-bg: #2a1716;
+  --parchment: #ece2cd;
+  --parchment-ink: #14100d;
+
+  /* Status */
+  --ok: #9bcf9f;
+  --ok-bg: #1c2a1e;
+  --warn: #e3b866;
+  --warn-bg: #2f2515;
+  --bad: #ec8a80;
+  --bad-bg: #351c19;
+  --info: #c4c2ee;
+  --info-bg: #26263a;
+
+  /* Typography */
+  --font-display: 'Prata', Georgia, 'Times New Roman', serif;
+  --font-body: 'Spectral', Georgia, serif;
+  --step-small: 0.9375rem;
+  --step-body: 1.0625rem;
+  --step-lead: 1.375rem;
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(74px, 13vw, 200px);
+
+  /* Layout & shape */
+  --radius: 0px;
+  --container: 1320px;
+  --m: max(32px, calc((100vw - 1320px) / 2 + 32px));
+  --header-h: 72px;
+  --sidebar-w: 252px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 64px;
+    --m: 16px;
+  }
+}

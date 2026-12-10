@@ -1,0 +1,34 @@
+.wrap {
+  max-width: 520px;
+  margin: 24px auto 0;
+}
+
+.heading {
+  font-size: clamp(3rem, 1.6rem + 4vw, 5.5rem);
+  line-height: 0.94;
+  margin-bottom: 16px;
+}
+
+.sub {
+  color: var(--ink2);
+  margin: 0 0 32px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.row > :first-child {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
