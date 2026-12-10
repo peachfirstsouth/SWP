@@ -1,0 +1,56 @@
+# .gitignore — Hallo Barber (PBS)
+# Tech Stack: ASP.NET Core (.NET) + React/TypeScript/Vite + MSSQL + SDD/ADD
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+appsettings.Local.json
+appsettings.Production.json
+
+# Backend (.NET / ASP.NET Core)
+pbs-be/**/bin/
+pbs-be/**/obj/
+pbs-be/**/*.user
+pbs-be/**/*.suo
+pbs-be/**/*.userosscache
+pbs-be/**/*.sln.docstates
+pbs-be/**/TestResults/
+*.nupkg
+
+# Frontend (Node.js / TypeScript / Vite)
+pbs-fe/node_modules/
+pbs-fe/dist/
+pbs-fe/dist-ssr/
+pbs-fe/build/
+pbs-fe/coverage/
+pbs-fe/*.tsbuildinfo
+pbs-fe/.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime uploads & logs
+uploads/
+.publish/
+*.log
+logs/
+tmp/
+
+# SDD/ADD staged template updates
+.sdd/updates/
