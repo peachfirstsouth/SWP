@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using Pbs.Api.Common;
 using Pbs.Api.Data;
 using Pbs.Api.Features.Auth;
+using Pbs.Api.Features.Leaves;
 using Pbs.Api.Features.PublicCatalog;
 using Pbs.Api.Features.Uploads;
 
@@ -44,6 +45,7 @@ builder.Services.AddScoped<GuestCookieHelper>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UploadService>();
 builder.Services.AddScoped<PublicCatalogService>();
+builder.Services.AddScoped<LeaveService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
