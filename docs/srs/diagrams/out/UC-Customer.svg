@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="642" height="884" viewBox="34 54 642 884" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker><marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1"/></marker></defs>
+<rect x="34" y="54" width="642" height="884" fill="#fff"/>
+<rect x="190" y="70" width="470" height="852" fill="#7FD0FA" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="88" font-size="13" font-weight="700" text-anchor="middle" fill="#000000">Phantom Barber Shop (PBS)</text>
+
+<circle cx="80.0" cy="447.0" r="8" fill="#6BC3F0" stroke="#000000" stroke-width="1"/><line x1="80.0" y1="455.0" x2="80.0" y2="480.0" stroke="#000000" stroke-width="1"/><line x1="64.0" y1="464.0" x2="96.0" y2="464.0" stroke="#000000" stroke-width="1"/><line x1="80.0" y1="480.0" x2="67.0" y2="500.0" stroke="#000000" stroke-width="1"/><line x1="80.0" y1="480.0" x2="93.0" y2="500.0" stroke="#000000" stroke-width="1"/><text x="80.0" y="516.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Customer</text>
+<ellipse cx="425.0" cy="130.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="130.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-01  Browse Public Catalog</text>
+<ellipse cx="425.0" cy="196.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="188.5" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-02  Scan Face for AI Hair</text><text x="425.0" y="203.5" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">Style</text>
+<ellipse cx="425.0" cy="262.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="254.5" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-04  Sign In, Refresh &amp; Sign</text><text x="425.0" y="269.5" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">Out</text>
+<ellipse cx="425.0" cy="328.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="328.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-05  Reset Password via OTP</text>
+<ellipse cx="425.0" cy="394.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="394.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-06  View &amp; Update Profile</text>
+<ellipse cx="425.0" cy="460.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="460.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-08  Book Online Appointment</text>
+<ellipse cx="425.0" cy="564.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="564.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-07  Query Available Slots</text>
+<ellipse cx="425.0" cy="668.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="668.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-13  Self-Reschedule Booking</text>
+<ellipse cx="425.0" cy="734.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="734.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-11  View Bookings &amp; Re-Book</text>
+<ellipse cx="425.0" cy="800.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="800.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-12  Self-Cancel Booking</text>
+<ellipse cx="425.0" cy="866.0" rx="145.0" ry="26.0" fill="#BDE7FB" stroke="#2F7FB5" stroke-width="1"/><text x="425.0" y="866.0" fill="#000000" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="central">UC-39  View &amp; Mark Notifications</text>
+<polyline points="110.0,498.0 280.0,130.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,196.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,262.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,328.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,394.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,460.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,564.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,668.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,734.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,800.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="110.0,498.0 280.0,866.0" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="425.0,486.0 425.0,538.0" fill="none" stroke="#000000" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#op)" stroke-linejoin="round"/>
+<polyline points="425.0,642.0 425.0,590.0" fill="none" stroke="#000000" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#op)" stroke-linejoin="round"/>
+<text x="466.1" y="512.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">«include»</text>
+<text x="466.1" y="616.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">«include»</text>
+</svg>
