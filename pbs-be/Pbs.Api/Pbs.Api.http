@@ -1,0 +1,6 @@
+@Pbs.Api_HostAddress = http://localhost:5217
+
+GET {{Pbs.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
