@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1612" height="925" viewBox="24 0 1612 925" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker><marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1"/></marker></defs>
+<rect x="24" y="0" width="1612" height="925" fill="#fff"/>
+
+<ellipse cx="830.0" cy="470.0" rx="330.0" ry="330.0" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="830.0" y="462.5" fill="#000000" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">Phantom Barber Shop</text><text x="830.0" y="477.5" fill="#000000" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">(PBS) System</text>
+<rect x="40" y="210" width="170" height="150" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="125.0" y="285.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Guest</text>
+<rect x="40" y="395" width="170" height="150" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="125.0" y="470.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Customer</text>
+<rect x="40" y="580" width="170" height="150" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="125.0" y="655.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Barber</text>
+<rect x="1450" y="210" width="170" height="150" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="1535.0" y="285.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Staff</text>
+<rect x="1450" y="395" width="170" height="150" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="1535.0" y="470.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Branch Manager</text>
+<rect x="1450" y="580" width="170" height="150" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="1535.0" y="655.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Admin</text>
+<rect x="535.0" y="845.0" width="170" height="64" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="620.0" y="877.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">PayOS Payment Gateway</text>
+<rect x="745.0" y="10.0" width="170" height="64" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="830.0" y="42.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">Cloudflare Turnstile</text>
+<rect x="955.0" y="845.0" width="170" height="64" fill="#E6E0F8" stroke="#6C5BB5" stroke-width="1"/><text x="1040.0" y="877.0" fill="#000000" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">OTP Delivery Gateway</text>
+<polyline points="210.0,220.0 614.6,220.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,246.0 587.7,246.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,272.0 566.0,272.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="548.4,298.0 210.0,298.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="534.1,324.0 210.0,324.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,405.0 506.5,405.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,431.0 502.3,431.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,457.0 500.3,457.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="500.3,483.0 210.0,483.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="502.3,509.0 210.0,509.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,590.0 522.6,590.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,616.0 534.1,616.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="210.0,642.0 548.4,642.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="566.0,668.0 210.0,668.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="587.7,694.0 210.0,694.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,220.0 1045.4,220.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,246.0 1072.3,246.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,272.0 1094.0,272.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1111.6,298.0 1450.0,298.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1125.9,324.0 1450.0,324.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,405.0 1153.5,405.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,431.0 1157.7,431.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,457.0 1159.7,457.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1159.7,483.0 1450.0,483.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1157.7,509.0 1450.0,509.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,590.0 1137.4,590.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,616.0 1125.9,616.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1450.0,642.0 1111.6,642.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1094.0,668.0 1450.0,668.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1072.3,694.0 1450.0,694.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="607.0,713.3 607.0,845.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="633.0,845.0 633.0,734.7" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="817.0,140.3 817.0,74.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="843.0,74.0 843.0,140.3" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1040.0,724.6 1040.0,845.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<text x="412.3" y="209.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Submit booking</text>
+<text x="398.9" y="235.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Lookup booking</text>
+<text x="388.0" y="261.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Request OTP</text>
+<text x="379.2" y="287.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Service catalog</text>
+<text x="372.1" y="313.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Booking code</text>
+<text x="358.2" y="394.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Sign in</text>
+<text x="356.1" y="420.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Book appointment</text>
+<text x="355.1" y="446.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Cancel or reschedule</text>
+<text x="355.1" y="472.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Booking history</text>
+<text x="356.1" y="498.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Notifications</text>
+<text x="366.3" y="579.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Register shifts</text>
+<text x="372.1" y="605.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Submit leave request</text>
+<text x="379.2" y="631.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Write BarberNote</text>
+<text x="388.0" y="657.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Today queue</text>
+<text x="398.9" y="683.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Commission summary</text>
+<text x="1247.7" y="209.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Dispatch bookings</text>
+<text x="1261.2" y="235.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Checkout at POS</text>
+<text x="1272.0" y="261.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Collect payment</text>
+<text x="1280.8" y="287.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Live board feed</text>
+<text x="1288.0" y="313.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Order history</text>
+<text x="1301.8" y="394.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Manage rosters</text>
+<text x="1303.8" y="420.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Approve leave</text>
+<text x="1304.8" y="446.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Record stock transfer</text>
+<text x="1304.8" y="472.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Branch dashboard</text>
+<text x="1303.8" y="498.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Alerts</text>
+<text x="1293.7" y="579.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Configure policies</text>
+<text x="1288.0" y="605.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Manage catalog</text>
+<text x="1280.8" y="631.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Manage accounts</text>
+<text x="1272.0" y="657.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Management reports</text>
+<text x="1261.2" y="683.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Violation audit</text>
+<text x="545.1" y="779.1" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Create payment link</text>
+<text x="694.2" y="822.9" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Payment webhook</text>
+<text x="752.4" y="107.2" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Verify CAPTCHA token</text>
+<text x="917.6" y="107.2" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Verification result</text>
+<text x="1094.5" y="784.8" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Send OTP code</text>
+</svg>

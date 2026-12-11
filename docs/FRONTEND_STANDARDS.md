@@ -2,7 +2,7 @@
 
 > **Theme:** **"The Dark Room"** — Victorian English Barbershop (chuẩn hóa từ `barbershop_DESIGN.MD`).
 > **Coding Mode bắt buộc:** **`ponytail`** (tối giản, không over-engineer, **mỗi file mục tiêu ~400 dòng code**, chỉ tách khi vượt ngưỡng hoặc tái sử dụng thật sự).
-> Tài liệu này khóa cứng hệ thống thiết kế, cấu trúc thư mục, quy chuẩn code và bản đồ màn hình ↔ `API_ID` cho `pbs-fe`. Mọi lời gọi API tuân thủ tuyệt đối `docs/BUSINESS_SPEC_V4.2.md` và `docs/API_REGISTRY.md`.
+> Tài liệu này khóa cứng hệ thống thiết kế, cấu trúc thư mục, quy chuẩn code và bản đồ màn hình ↔ `API_ID` cho `pbs-fe`. Mọi lời gọi API tuân thủ tuyệt đối `docs/BUSINESS_SPEC_V4.3.md` và `docs/API_REGISTRY.md` (`v2.1.0`).
 
 ---
 
@@ -57,19 +57,18 @@ pbs-fe/
     ├── styles/
     │   ├── reset.css               # Reset tối giản, color-scheme: dark, focus & skip-link
     │   └── tokens.css              # Design tokens "The Dark Room" (màu, font, spacing, --radius: 0)
-    ├── api/                        # TẦNG DUY NHẤT GỌI HTTP (khớp 1:1 API_REGISTRY.md)
+    ├── api/                        # TẦNG DUY NHẤT GỌI HTTP (khớp 1:1 API_REGISTRY.md v2.1 — 68 endpoints)
     │   ├── client.ts               # Axios baseURL='/api/v1', withCredentials=true, single-flight 401 refresh
-    │   ├── auth.api.ts             # AUTH-01..08
-    │   ├── catalog.api.ts          # CAT-01..09
-    │   ├── bookings.api.ts         # BOOK-01..10
-    │   ├── reception.api.ts        # REC-01..16
-    │   ├── payments.api.ts         # PAY-01..05
-    │   ├── pos.api.ts              # POS-01..04
-    │   ├── inventory.api.ts        # INV-01..05
-    │   ├── hr.api.ts               # HR-01..10
-    │   ├── content.api.ts          # CNT-01..08
-    │   ├── reports.api.ts          # RPT-01..06
-    │   └── admin.api.ts            # ADM-01..27
+    │   ├── auth.api.ts             # AUTH-01..07
+    │   ├── catalog.api.ts          # CAT-01..06
+    │   ├── bookings.api.ts         # BOOK-01..06
+    │   ├── reception.api.ts        # REC-01..07
+    │   ├── payments.api.ts         # PAY-01..04 (gộp Payments & POS)
+    │   ├── inventory.api.ts        # INV-01..03
+    │   ├── hr.api.ts               # HR-01..08
+    │   ├── content.api.ts          # CNT-01..07
+    │   ├── reports.api.ts          # RPT-01..02
+    │   └── admin.api.ts            # ADM-01..18
     ├── types/                      # TypeScript interfaces khớp DTO Backend
     ├── hooks/                      # useAuth, useSignalRReception, useBranchContext
     ├── components/ui/              # UI tối giản (~400 dòng/file): Button, Input, Table, Modal, Badge
@@ -152,14 +151,15 @@ pbs-fe/
 - **Modals & Popovers:** Modal nền `--surface`, vuông, `box-shadow: 0 30px 60px rgba(0,0,0,.6)`, overlay `rgba(8,6,4,.72)`.
 - **Breakpoints:** `1240px`, `1080px`, `960px`, `760px`, `640px`.
 
-### 4.5. Imagery
-- Ảnh chuẩn (cards, menu, crew): `filter: brightness(.82) contrast(1.06) sepia(.16)`; hover tăng `brightness(.95) sepia(.08)` + `scale(1.04)`.
+### 4.5. Imagery & Trang trí Ảnh
+- **Giữ đầy đủ trang trí ảnh biên tập** ở Landing Page (`/` — Hero, không gian tiệm, chân dung thợ, kệ sản phẩm, tranh khắc `.engrave`), Dịch vụ (`/services`, `/book` — ảnh `16:10`) và Sản phẩm / Lounge (`/shop`, `/book` — ảnh `4:3`); dùng placeholder nền `--surface` đồng bộ nếu chưa có ảnh upload.
+- Ảnh chuẩn (cards, menu, crew): `filter: brightness(.82) contrast(1.06) sepia(.16)`; hover nhẹ `brightness(.95) sepia(.08)` + `scale(1.03)`.
 - Hero background: `brightness(.34) contrast(1.06) sepia(.28)` + lớp phủ `rgba(12,9,7,.52)`.
 - Tranh khắc (`.engrave`): `filter: invert(.9) sepia(.55) hue-rotate(-8deg) brightness(.92) contrast(1.05)`.
 - Ảnh chân dung dùng `object-position: 50% 20%`. Tỉ lệ ảnh: service/blog `16:10`, product/barber tile `4:3`, portrait/style `4:5`, home shelf `2:3`.
 
 ### 4.6. Motion & Accessibility
-- Easing chuẩn: `--ease-out: cubic-bezier(.16, 1, .3, 1)`. Micro-interaction `0.15–0.25s` (màu/nền), ảnh hover `0.5s`, reveal khối trang `0.6–0.7s`.
+- **Không animation phức tạp:** Chỉ dùng CSS `transition` tối giản (`0.15–0.25s`, `--ease-out: cubic-bezier(.16, 1, .3, 1)`) cho hover màu/nền/gạch chân/ảnh; không parallax nặng, không scroll-jacking, không `@keyframes` rườm rà.
 - **Bắt buộc:** Mọi file CSS có transition/animation đều phải tôn trọng `@media (prefers-reduced-motion: reduce)` để tắt toàn bộ chuyển động.
 - Focus ring: `2px solid var(--ink)`, `outline-offset: 3px`. Touch target tối thiểu `40–46px` (`touch-action: manipulation`).
 
@@ -170,7 +170,7 @@ pbs-fe/
 1. **Axios Client (`src/api/client.ts`):**
    - `baseURL: '/api/v1'`, `withCredentials: true` (bắt buộc để trình duyệt gửi HttpOnly Signed Cookie `pbs_guest_token`).
    - Request interceptor tự gắn `Authorization: Bearer <accessToken>`.
-   - Response interceptor gặp `401` dùng 1 `refreshPromise` duy nhất (single-flight) gọi `AUTH-04` (`/auth/refresh`) đúng 1 lần; thất bại thì xóa phiên và đẩy về `/login`.
+   - Response interceptor gặp `401` dùng 1 `refreshPromise` duy nhất (single-flight) gọi `AUTH-03` (`POST /auth/token` với `grantType: "REFRESH"`) đúng 1 lần; thất bại thì xóa phiên và đẩy về `/login`.
    - Luôn đọc `error.response.data.error.code` và `error.response.data.error.message` để hiện cho người dùng.
 2. **SignalR (`src/hooks/useSignalRReception.ts` — `HUB-01`):**
    - Kết nối `/hubs/reception` kèm JWT cho `BARBER`, `STAFF`, `BRANCH_MANAGER`, `ADMIN`.
@@ -183,34 +183,34 @@ pbs-fe/
 ### 6.1. `PublicLayout` (Khách vãng lai & Khách hàng)
 | Route | Thư mục `features/` | Chức năng chính | API sử dụng |
 |---|---|---|---|
-| `/` | `home/` | Trang chủ "The Dark Room" (Hero, Today's bill, Tariff, Shelf, Visit, Call) | `CAT-02`, `CAT-03` |
-| `/branches`, `/services` | `catalog/` | Danh sách chi nhánh, giờ mở cửa, lịch nghỉ lễ, bảng giá menu in | `CAT-02`, `CAT-03`, `CAT-04` |
-| `/shop`, `/shop/:id` | `shop/` | Trưng bày sản phẩm & tồn kho từng chi nhánh (không giỏ hàng) | `CAT-05`, `CAT-06` |
-| `/blog`, `/blog/:slug` | `blog-public/` | Đọc bài viết đã xuất bản | `CAT-07`, `CAT-08` |
-| `/styles` | `styles-ai/` | Quét mặt AI MediaPipe offline + Phương án B (3 câu hỏi) → `/book?serviceId=...` | `CAT-03` *(0 API ảnh)* |
-| `/book` | `booking/` | Đặt lịch `1–3` người, lưới giờ `:00/:20/:40`, luồng Guest (Turnstile + Cookie) & Customer | `CAT-01..04`, `BOOK-01..03`, `BOOK-06` |
-| `/lookup` | `booking-lookup/` | Tra cứu & hủy lịch Guest bằng SĐT + mã lịch/nhóm | `CAT-09`, `BOOK-04`, `BOOK-05` |
-| `/login`, `/register`, `/reset-password` | `auth/` | Đăng nhập, đăng ký có OTP (gộp SĐT cũ), quên mật khẩu | `AUTH-01..06` |
+| `/` | `home/` | Trang chủ "The Dark Room" (Hero, Today's bill, Tariff, Shelf, Visit, Call) | `CAT-01` |
+| `/branches`, `/services` | `catalog/` | Danh sách chi nhánh, giờ mở cửa, lịch nghỉ lễ, bảng giá menu in | `CAT-01`, `CAT-02` |
+| `/shop`, `/shop/:id` | `shop/` | Trưng bày sản phẩm & tồn kho từng chi nhánh (không giỏ hàng) | `CAT-03`, `CAT-04` |
+| `/blog`, `/blog/:slug` | `blog-public/` | Đọc bài viết đã xuất bản | `CAT-05`, `CAT-06` |
+| `/styles` | `styles-ai/` | Quét mặt AI MediaPipe offline + Phương án B (3 câu hỏi) → `/book?serviceId=...` | `CAT-01` *(0 API ảnh)* |
+| `/book` | `booking/` | Đặt lịch `1–3` người, **mỗi danh mục (Dịch vụ / Lounge) là 1 panel có nút Trái/Phải (`←`/`→`) lướt qua lại**, lưới giờ `:00/:20/:40` (ghế "Để tiệm sắp xếp" mở mọi giờ cắt được; không còn khóa tạm/đếm ngược), Pre-order Cocktail 18+/Lounge, cảnh báo hóa chất, Fast-Track khách cũ, Guest (Turnstile + Cookie) & Customer | `CAT-01..03`, `BOOK-01..03` |
+| `/lookup` | `booking-lookup/` | Tra cứu & hủy lịch Guest bằng SĐT + mã lịch/nhóm | `CAT-01`, `BOOK-04`, `BOOK-05` |
+| `/login`, `/register`, `/reset-password` | `auth/` | Đăng nhập, đăng ký có OTP (gộp SĐT cũ), quên mật khẩu | `AUTH-01..05` |
 
 ### 6.2. `AccountLayout` (Vai trò `CUSTOMER`)
 | Route | Thư mục `features/` | Chức năng chính | API sử dụng |
 |---|---|---|---|
-| `/account/bookings` | `my-bookings/` | Danh sách lịch mở & lịch sử, nút **Đặt lại nhanh (`Re-book`)** | `BOOK-07` |
-| `/account/bookings/:id` | `my-bookings/` | Chi tiết lịch, đổi ngày/giờ (`>= 120p`, tối đa 2 lần), hủy lịch có cảnh báo vi phạm | `BOOK-08..10`, `BOOK-01`, `CAT-09` |
-| `/account/profile` | `profile/` | Xem/sửa hồ sơ, xem số vi phạm 90 ngày & trạng thái `BlockedUntilAt` | `AUTH-07`, `AUTH-08`, `CNT-06..08` |
+| `/account/bookings` | `my-bookings/` | Danh sách lịch mở & lịch sử, nút **Đặt lại nhanh (`Re-book`)** | `BOOK-03` |
+| `/account/bookings/:id` | `my-bookings/` | Chi tiết lịch, đổi ngày/giờ (`>= 120p`, tối đa 2 lần), hủy lịch có cảnh báo vi phạm | `BOOK-03`, `BOOK-05`, `BOOK-01`, `CAT-01` |
+| `/account/profile` | `profile/` | Xem/sửa hồ sơ, khai báo dị ứng (`allergyTags`/`allergyNote`), xem số vi phạm 90 ngày & trạng thái `BlockedUntilAt` | `AUTH-06`, `AUTH-07`, `CNT-06`, `CNT-07` |
 
 ### 6.3. `ConsoleLayout` (Menu động theo Role: `BARBER`, `STAFF`, `BRANCH_MANAGER`, `ADMIN`)
 | Nhóm | Route | Role | Thư mục `features/` | API sử dụng |
 |---|---|---|---|---|
-| Điều phối quầy | `/console/reception` | `STAFF`, `BM`, `ADMIN` | `reception/` | `REC-01..13`, `CAT-09`, `HUB-01` |
-| Chi tiết lịch nội bộ | `/console/bookings/:id` | `BARBER`, `STAFF`, `BM`, `ADMIN` | `console-booking/` | `REC-14`, `REC-16` |
-| Màn Thợ | `/console/barber/today`, `/console/barber/calendar`, `/console/barber/commissions` | `BARBER` | `barber/` | `REC-15`, `RPT-05`, `HUB-01` |
-| Thanh toán & POS | `/console/pos`, `/console/orders`, `/console/payments` | `STAFF`, `BM`, `ADMIN` | `pos/`, `payments/` | `PAY-01..05`, `POS-01..04` |
-| Kho chi nhánh | `/console/inventory`, `/console/inventory/stock-in` | `STAFF` *(xem)*, `BM`, `ADMIN` | `inventory/` | `INV-01..05` |
-| Ca làm & Nghỉ phép | `/console/my-shifts`, `/console/rosters`, `/console/my-leaves`, `/console/leaves` | `BARBER`, `STAFF`, `BM`, `ADMIN` | `rosters/`, `leaves/` | `HR-01..10` |
-| Blog & Thông báo | `/console/blog/write`, `/console/blog/approval`, `/console/notifications` | `BARBER`, `STAFF`, `ADMIN` | `blog-console/`, `notifications/` | `CNT-01..08` |
-| Báo cáo & KPI | `/console/dashboard`, `/console/reports/cashflow`, `/console/reports/revenue`, `/console/reports/productivity`, `/console/leaderboard` | `BARBER` *(Leaderboard)*, `BM`, `ADMIN` | `reports/` | `RPT-01..06` |
-| Quản trị chuỗi | `/console/admin/branches`, `closures`, `categories`, `services`, `products`, `shifts`, `users`, `cancel-reasons`, `policies`, `violations` | `ADMIN` | `admin/` | `ADM-01..27`, `CNT-05` |
+| Điều phối quầy | `/console/reception` | `STAFF`, `BM`, `ADMIN` | `reception/` | `REC-01..07`, `CAT-01`, `HUB-01` |
+| Chi tiết lịch nội bộ | `/console/bookings/:id` | `BARBER`, `STAFF`, `BM`, `ADMIN` | `console-booking/` | `REC-03`, `REC-05` |
+| Màn Thợ | `/console/barber/today`, `/console/barber/calendar`, `/console/barber/commissions` | `BARBER` | `barber/` | `REC-01`, `RPT-02`, `HUB-01` |
+| Thanh toán & POS | `/console/pos`, `/console/orders`, `/console/payments` | `STAFF`, `BM`, `ADMIN` | `pos/`, `payments/` | `PAY-01..04` |
+| Kho chi nhánh | `/console/inventory`, `/console/inventory/stock-in` | `STAFF` *(xem)*, `BM`, `ADMIN` | `inventory/` | `INV-01..03` |
+| Ca làm & Nghỉ phép | `/console/my-shifts`, `/console/rosters`, `/console/my-leaves`, `/console/leaves` | `BARBER`, `STAFF`, `BM`, `ADMIN` | `rosters/`, `leaves/` | `HR-01..08` |
+| Blog & Thông báo | `/console/blog/write`, `/console/blog/approval`, `/console/notifications` | `BARBER`, `STAFF`, `ADMIN` | `blog-console/`, `notifications/` | `CNT-01..07` |
+| Báo cáo & KPI | `/console/dashboard`, `/console/reports/cashflow`, `/console/reports/revenue`, `/console/reports/productivity`, `/console/leaderboard` | `BARBER` *(Leaderboard)*, `BM`, `ADMIN` | `reports/` | `RPT-01`, `RPT-02` |
+| Quản trị chuỗi | `/console/admin/branches`, `closures`, `categories`, `services`, `products`, `shifts`, `users`, `cancel-reasons`, `policies`, `violations` | `ADMIN` | `admin/` | `ADM-01..18`, `CNT-05` |
 
 ---
 
@@ -218,8 +218,9 @@ pbs-fe/
 
 1. **Ẩn dữ liệu nhạy cảm tuyệt đối:** Không render `BarberNote` ở `PublicLayout` / `AccountLayout`; không render `CommissionAmount` trên `/console/leaderboard` khi `user.role === 'BARBER'`.
 2. **Ràng buộc đặt lịch & Voucher:** Khóa `MASTER` và dịch vụ `> 60p` cho `Guest`; cảnh báo vượt trần `MIN(30%, 100.000₫)` cho `STAFF` và bắt buộc `DiscountReason` khi giảm giá `> 0`.
-3. **Chú thích gốc thời gian cố định trên 3 báo cáo:** `Payments.PaidAt` (`RPT-02`), `Bookings.CompletedAt` / `Orders.CreatedAt` (`RPT-03`), `Bookings.StartAt` (`RPT-04`).
+3. **Chú thích gốc thời gian cố định trên 3 báo cáo (`RPT-01`):** `Payments.PaidAt` (`type=cashflow`), `Bookings.CompletedAt` / `Orders.CreatedAt` (`type=revenue`), `Bookings.StartAt` (`type=productivity`).
 4. **Offline AI `/styles`:** Hộp thoại Consent trước khi mở camera/tải ảnh; 0 request gửi ảnh ra ngoài; nút *"Đổi nếu sai"* + Phương án B (3 câu hỏi).
+5. **Bố cục Panel Danh mục trên `/book`:** Mỗi danh mục dịch vụ (và mỗi nhóm Lounge: `Cocktail 18+`, `Mocktail & Coffee`, `Bánh nhẹ`) hiển thị thành **1 panel riêng**, điều hướng bằng **2 nút Trái / Phải (`←` / `→`)** để lướt qua lại giữa các danh mục (kèm chỉ báo `index / tổng` & giữ nguyên danh sách món đã chọn khi chuyển panel). Không đổi API (`CAT-01` & `CAT-03` đã trả đủ nhóm).
 
 ---
 

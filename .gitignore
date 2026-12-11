@@ -1,4 +1,4 @@
-# .gitignore — Hallo Barber (PBS)
+# .gitignore — Phantom Barber (PBS)
 # Tech Stack: ASP.NET Core (.NET) + React/TypeScript/Vite + MSSQL + SDD/ADD
 
 # OS & Editors
@@ -48,6 +48,8 @@ pnpm-debug.log*
 # Runtime uploads & logs
 /uploads/
 pbs-be/Pbs.Api/uploads/
+__pycache__/
+*.pyc
 .publish/
 *.log
 logs/
@@ -55,3 +57,12 @@ tmp/
 
 # SDD/ADD staged template updates
 .sdd/updates/
+
+# Local backups, caches & agent-local settings (not part of the project)
+.vite/
+.bak-*/
+_backup_*/
+.claude/settings.local.json
+*.tmp
+~$*
+.chrome-profile/
