@@ -1,0 +1,12 @@
+# .sdd/mcp-config.yaml — Cấu hình MCP Server cho Phantom Barber (PBS)
+# Chỉ khai báo các MCP server được phép sử dụng trong phiên SDD/ADD.
+# Không lưu token hoặc secret trong file này; dùng biến môi trường.
+
+version: 1
+project: hallo-barber-pbs
+servers: []
+# Ví dụ khi cần tích hợp SQL Server / GitHub / Browser MCP:
+#   - name: mssql-local
+#     transport: stdio
+#     enabled: false
+#     notes: "Chỉ kết nối DB dev/local, cấm kết nối Production RDS."

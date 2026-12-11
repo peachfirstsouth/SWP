@@ -1,0 +1,8 @@
+# Global Constraints — Phantom Barber Shop (PBS)
+
+1. **No Unregistered API (`API_REGISTRY.md` `v2.4.0`):** Mọi endpoint BE và hàm gọi API FE phải nằm trong danh mục khóa cứng **`73` REST Endpoints + `1` SignalR Hub (`/hubs/reception`, `HUB-01`)** trong `docs/API_REGISTRY.md` và gắn comment `// API_ID: <Mã_API>`. *(Đã bỏ `BOOK-06` ở `v2.3.0`; đã thêm `HR-09..11`, `REC-08`, `ADM-19..20`.)*
+2. **No Schema Drift (SRS & SDS Baseline):** Giữ đúng **32 bảng SQL Server** (6 ERD Zones A–F trong `docs/srs/00-baseline-traceability.md` và `docs/sds/PBS_SDS_Final.docx`), **21 khóa `PolicySettings`**, **7 trạng thái `Bookings.Status`**, và **4 nguồn `BookingSource` (`ONLINE_GUEST`, `ONLINE_CUSTOMER`, `WALK_IN`, `PHONE`)** theo `docs/BUSINESS_SPEC_V4.3.md`. Không tự tạo bảng ngoài đặc tả (`AuditLogs`, `Promotions`, `Deposits`, `Refunds`, `Reviews`, `LoyaltyPoints`...).
+3. **No Over-Engineering:** Backend giữ 1 project API duy nhất (`pbs-be/Pbs.Api`, Feature Slice theo SDS §I.1–I.2); không dùng `MediatR`, `AutoMapper`, hay Generic Repository bọc `AppDbContext`.
+4. **Frontend Standards ("The Dark Room" + Ponytail):** CSS Modules thuần + design tokens "The Dark Room" (`pbs-fe/DESIGN.md`, `docs/FRONTEND_STANDARDS.md`), không Tailwind, không CSS-in-JS, không inline `style={{...}}`, không thư viện JS animation/tween, đúng **49 màn hình (`SCR-01`–`SCR-49`)** trong `pbs-fe/src/router.tsx`.
+5. **Timezone Consistency:** Mọi timestamp nghiệp vụ đồng nhất `UTC+7` (`Asia/Ho_Chi_Minh` / `SE Asia Standard Time`).
+6. **Human Gate:** Không self-approve; mọi artifact có `Human Final Review` phải được duyệt qua `/sdd-review` (hoặc `/sdd-rfc` cho `CONSTITUTION.md`).
