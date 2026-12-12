@@ -1,16 +1,8 @@
-export interface BookingConfig {
-  slotBaseUnitMinutes: number;
-  minBookingLeadMins: number;
-  maxAdvanceBookingDays: number;
-  maxGroupSize: number;
-  guestMaxDurationMinutes: number;
-  freeCancelMinutes: number;
-}
-
-export interface PublicBranchClosure {
+export interface PublicClosure {
   closureId: number;
   branchId: number | null;
   closureDate: string;
+  closureEndDate: string;
   reason: string;
 }
 
@@ -22,10 +14,17 @@ export interface PublicBranch {
   phone: string;
   openTime: string;
   closeTime: string;
-  upcomingClosures: PublicBranchClosure[];
+  upcomingClosures: PublicClosure[];
 }
 
-export interface PublicServiceItem {
+export interface PublicCategory {
+  categoryId: number;
+  type: 'SERVICE' | 'PRODUCT';
+  name: string;
+  displayOrder: number;
+}
+
+export interface PublicService {
   serviceId: number;
   categoryId: number;
   name: string;
@@ -33,13 +32,24 @@ export interface PublicServiceItem {
   imageUrl: string | null;
   durationMinutes: number;
   price: number;
+  hasChemical: boolean;
 }
 
-export interface PublicServiceCategory {
-  categoryId: number;
-  name: string;
-  displayOrder: number;
-  services: PublicServiceItem[];
+export interface PublicCancelReason {
+  cancelReasonId: number;
+  code: string;
+  label: string;
+  applicableTo: 'CUSTOMER' | 'SHOP' | 'BOTH';
+  hasViolation: boolean;
+  isActive: boolean;
+}
+
+export interface PublicBootstrap {
+  bookingConfig: Record<string, string>;
+  branches: PublicBranch[];
+  categories: PublicCategory[];
+  services: PublicService[];
+  cancelReasons: PublicCancelReason[];
 }
 
 export interface PublicBarber {
@@ -51,11 +61,10 @@ export interface PublicBarber {
   serviceIds: number[];
 }
 
-export interface PublicBranchStock {
+export interface BranchStock {
   branchId: number;
   branchName: string;
   stockQuantity: number;
-  inStock: boolean;
 }
 
 export interface PublicProduct {
@@ -67,41 +76,23 @@ export interface PublicProduct {
   description: string | null;
   imageUrl: string | null;
   unitPrice: number;
+  requiresAge18: boolean;
+  isPreorderable: boolean;
   inStock: boolean;
-  totalStock: number;
-  branchStocks: PublicBranchStock[];
+  totalStockQuantity: number;
+  branchStocks: BranchStock[];
+  soldCount?: number;
 }
 
-export interface PublicBlogPostListItem {
+export interface PublicPostSummary {
   postId: number;
   slug: string;
   title: string;
   summary: string | null;
   thumbnailUrl: string | null;
-  authorName: string;
   publishedAt: string | null;
 }
 
-export interface PublicBlogPostDetail extends PublicBlogPostListItem {
+export interface PublicPostDetail extends PublicPostSummary {
   content: string;
-}
-
-export interface CancelReason {
-  cancelReasonId: number;
-  code: string;
-  label: string;
-  applicableTo: 'CUSTOMER' | 'SHOP' | 'BOTH';
-  hasViolation: boolean;
-  isActive: boolean;
-}
-
-export interface ApiMeta {
-  page: number;
-  pageSize: number;
-  total: number;
-}
-
-export interface PagedResult<T> {
-  items: T[];
-  meta: ApiMeta;
 }

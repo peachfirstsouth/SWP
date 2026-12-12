@@ -1,69 +1,76 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Pbs.Api.Common;
 
 namespace Pbs.Api.Features.PublicCatalog;
 
 [ApiController]
+[Route("api/v1/public")]
 [AllowAnonymous]
-public class PublicCatalogController(PublicCatalogService service, CurrentUser currentUser) : ControllerBase
+[EnableRateLimiting("public")]
+public sealed class PublicCatalogController(PublicCatalogService service, CurrentUser currentUser) : ControllerBase
 {
     // API_ID: CAT-01
-    [HttpGet("api/v1/public/booking-config")]
-    public async Task<ActionResult<ApiResponse<BookingConfigDto>>> GetBookingConfig(CancellationToken ct) =>
-        Ok(ApiResponse<BookingConfigDto>.Ok(await service.GetBookingConfigAsync(ct)));
+    [HttpGet("bootstrap")]
+    public async Task<ActionResult<ApiResponse<PublicBootstrapDto>>> GetBootstrap(
+        [FromQuery] bool includeInactiveCancelReasons = false, CancellationToken ct = default)
+    {
+        var allowInactive = includeInactiveCancelReasons && currentUser.IsAuthenticated && currentUser.Role == "ADMIN";
+        var dto = await service.GetBootstrapAsync(allowInactive, ct);
+        if (!allowInactive) Response.Headers.CacheControl = "public, max-age=60";
+        return Ok(ApiResponse<PublicBootstrapDto>.Ok(dto));
+    }
 
     // API_ID: CAT-02
-    [HttpGet("api/v1/public/branches")]
-    public async Task<ActionResult<ApiResponse<List<PublicBranchDto>>>> GetBranches(CancellationToken ct) =>
-        Ok(ApiResponse<List<PublicBranchDto>>.Ok(await service.GetBranchesAsync(ct)));
+    [HttpGet("branches/{branchId:int}/barbers")]
+    public async Task<ActionResult<ApiResponse<List<PublicBarberDto>>>> GetBranchBarbers(int branchId, CancellationToken ct)
+    {
+        var items = await service.GetBranchBarbersAsync(branchId, ct);
+        Response.Headers.CacheControl = "public, max-age=60";
+        return Ok(ApiResponse<List<PublicBarberDto>>.Ok(items));
+    }
 
     // API_ID: CAT-03
-    [HttpGet("api/v1/public/services")]
-    public async Task<ActionResult<ApiResponse<List<PublicServiceCategoryDto>>>> GetServices(CancellationToken ct) =>
-        Ok(ApiResponse<List<PublicServiceCategoryDto>>.Ok(await service.GetServicesAsync(ct)));
+    [HttpGet("products")]
+    public async Task<ActionResult<ApiResponse<List<PublicProductDto>>>> GetProducts(
+        [FromQuery] int? categoryId,
+        [FromQuery] int? branchId,
+        [FromQuery] string? q,
+        [FromQuery] bool? preorderable,
+        [FromQuery] string? sort = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 8,
+        CancellationToken ct = default)
+    {
+        var (items, total) = await service.GetProductsAsync(categoryId, branchId, q, preorderable, sort, page, pageSize, ct);
+        return Ok(ApiResponse<List<PublicProductDto>>.Ok(items, new ApiMeta(page, pageSize, total)));
+    }
 
     // API_ID: CAT-04
-    [HttpGet("api/v1/public/branches/{branchId:int}/barbers")]
-    public async Task<ActionResult<ApiResponse<List<PublicBarberDto>>>> GetBranchBarbers(int branchId, CancellationToken ct) =>
-        Ok(ApiResponse<List<PublicBarberDto>>.Ok(await service.GetBranchBarbersAsync(branchId, ct)));
+    [HttpGet("products/{productId:int}")]
+    public async Task<ActionResult<ApiResponse<PublicProductDto>>> GetProductDetail(int productId, CancellationToken ct)
+    {
+        var item = await service.GetProductDetailAsync(productId, ct);
+        return Ok(ApiResponse<PublicProductDto>.Ok(item));
+    }
 
     // API_ID: CAT-05
-    [HttpGet("api/v1/public/products")]
-    public async Task<ActionResult<ApiResponse<List<PublicProductDto>>>> GetProducts(
-        [FromQuery] int? categoryId, [FromQuery] int? branchId, [FromQuery] string? q,
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
+    [HttpGet("posts")]
+    public async Task<ActionResult<ApiResponse<List<PublicPostSummaryDto>>>> GetPosts(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
     {
-        var (items, meta) = await service.GetProductsAsync(categoryId, branchId, q, page, pageSize, ct);
-        return Ok(ApiResponse<List<PublicProductDto>>.Ok(items, meta));
+        var (items, total) = await service.GetPostsAsync(page, pageSize, ct);
+        Response.Headers.CacheControl = "public, max-age=60";
+        return Ok(ApiResponse<List<PublicPostSummaryDto>>.Ok(items, new ApiMeta(page, pageSize, total)));
     }
 
     // API_ID: CAT-06
-    [HttpGet("api/v1/public/products/{productId:int}")]
-    public async Task<ActionResult<ApiResponse<PublicProductDto>>> GetProductDetail(int productId, CancellationToken ct) =>
-        Ok(ApiResponse<PublicProductDto>.Ok(await service.GetProductDetailAsync(productId, ct)));
-
-    // API_ID: CAT-07
-    [HttpGet("api/v1/public/posts")]
-    public async Task<ActionResult<ApiResponse<List<PublicBlogPostListItemDto>>>> GetPosts(
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
+    [HttpGet("posts/{slug}")]
+    public async Task<ActionResult<ApiResponse<PublicPostDetailDto>>> GetPostBySlug(string slug, CancellationToken ct)
     {
-        var (items, meta) = await service.GetPostsAsync(page, pageSize, ct);
-        return Ok(ApiResponse<List<PublicBlogPostListItemDto>>.Ok(items, meta));
-    }
-
-    // API_ID: CAT-08
-    [HttpGet("api/v1/public/posts/{slug}")]
-    public async Task<ActionResult<ApiResponse<PublicBlogPostDetailDto>>> GetPostBySlug(string slug, CancellationToken ct) =>
-        Ok(ApiResponse<PublicBlogPostDetailDto>.Ok(await service.GetPostBySlugAsync(slug, ct)));
-
-    // API_ID: CAT-09
-    [HttpGet("api/v1/cancel-reasons")]
-    public async Task<ActionResult<ApiResponse<List<CancelReasonDto>>>> GetCancelReasons(
-        [FromQuery] string? applicableTo, [FromQuery] bool includeInactive = false, CancellationToken ct = default)
-    {
-        var isAdmin = currentUser.IsAuthenticated && currentUser.Role == "ADMIN";
-        return Ok(ApiResponse<List<CancelReasonDto>>.Ok(
-            await service.GetCancelReasonsAsync(applicableTo, includeInactive, isAdmin, ct)));
+        var item = await service.GetPostBySlugAsync(slug, ct);
+        Response.Headers.CacheControl = "public, max-age=60";
+        return Ok(ApiResponse<PublicPostDetailDto>.Ok(item));
     }
 }
