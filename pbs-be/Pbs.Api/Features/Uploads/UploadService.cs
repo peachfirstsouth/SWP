@@ -2,82 +2,54 @@ using Pbs.Api.Common;
 
 namespace Pbs.Api.Features.Uploads;
 
-public record UploadImageResult(string Url, string FileName, long SizeBytes);
-
-// @ears .sdd/features/feat-003-catalog-admin-styles/SPEC.md#REQ-041, REQ-042
-public class UploadService(IConfiguration config, IWebHostEnvironment env)
+public sealed class UploadService(IConfiguration config, IHostEnvironment env)
 {
-    public const long MaxBytes = 5 * 1024 * 1024; // 5MB
+    private const long MaxBytes = 5 * 1024 * 1024; // 5MB
+    private static readonly HashSet<string> AllowedExt = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp" };
 
-    private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".jpg", ".jpeg", ".png", ".webp"
-    };
-
-    public string GetUploadsRootPath()
-    {
-        var configured = config["Uploads:RootPath"];
-        if (string.IsNullOrWhiteSpace(configured))
-            return Path.Combine(env.ContentRootPath, "uploads");
-        return Path.IsPathRooted(configured) ? configured : Path.Combine(env.ContentRootPath, configured);
-    }
-
-    public async Task<UploadImageResult> SaveImageAsync(IFormFile? file, CancellationToken ct = default)
+    // @ears .sdd/features/feat-003-catalog-admin-styles/SPEC.md#REQ-028
+    public async Task<string> SaveImageAsync(IFormFile? file, CancellationToken ct)
     {
         if (file is null || file.Length <= 0)
-            throw new BusinessException("INVALID_IMAGE_FORMAT", "Vui lòng chọn tệp ảnh hợp lệ.", 400);
-
+            throw new BusinessException("INVALID_IMAGE_FORMAT", "Vui lòng chọn tệp ảnh hợp lệ.");
         if (file.Length > MaxBytes)
-            throw new BusinessException("FILE_TOO_LARGE", "Ảnh vượt quá dung lượng tối đa 5MB.", 400);
+            throw new BusinessException("FILE_TOO_LARGE", "Ảnh tải lên không được vượt quá 5MB.");
 
-        var ext = Path.GetExtension(file.FileName ?? string.Empty).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(ext))
-            throw new BusinessException("INVALID_IMAGE_FORMAT", "Chỉ hỗ trợ định dạng ảnh .jpg, .png hoặc .webp.", 400);
+        var ext = Path.GetExtension(file.FileName);
+        if (string.IsNullOrWhiteSpace(ext) || !AllowedExt.Contains(ext))
+            throw new BusinessException("INVALID_IMAGE_FORMAT", "Chỉ hỗ trợ ảnh định dạng .jpg, .jpeg, .png, .webp.");
 
-        await using var input = file.OpenReadStream();
         var header = new byte[12];
-        var read = await input.ReadAsync(header.AsMemory(0, 12), ct);
-        if (!HasValidMagicBytes(ext, header, read))
-            throw new BusinessException("INVALID_IMAGE_FORMAT", "Nội dung tệp không phải ảnh JPEG, PNG hoặc WebP hợp lệ.", 400);
+        await using (var s = file.OpenReadStream())
+        {
+            var read = await s.ReadAsync(header.AsMemory(0, header.Length), ct);
+            if (!MatchesMagicBytes(ext, header, read))
+                throw new BusinessException("INVALID_IMAGE_FORMAT", "Nội dung tệp không khớp định dạng ảnh hợp lệ.");
+        }
 
-        if (input.CanSeek) input.Position = 0;
-
-        var root = GetUploadsRootPath();
+        var root = Path.GetFullPath(config["Uploads:RootPath"] ?? "uploads", env.ContentRootPath);
         Directory.CreateDirectory(root);
 
-        var normalizedExt = ext == ".jpeg" ? ".jpg" : ext;
-        var fileName = $"{Guid.NewGuid():N}{normalizedExt}";
-        var fullPath = Path.Combine(root, fileName);
-
-        await using var output = new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        if (input.CanSeek)
+        var fileName = $"{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
+        var dest = Path.Combine(root, fileName);
+        await using (var fs = File.Create(dest))
         {
-            await input.CopyToAsync(output, ct);
-        }
-        else
-        {
-            await output.WriteAsync(header.AsMemory(0, read), ct);
-            await input.CopyToAsync(output, ct);
+            await file.CopyToAsync(fs, ct);
         }
 
-        return new UploadImageResult($"/uploads/{fileName}", fileName, file.Length);
+        return $"/uploads/{fileName}";
     }
 
-    public static bool HasValidMagicBytes(string ext, byte[] header, int length)
+    private static bool MatchesMagicBytes(string ext, byte[] b, int len)
     {
-        if (ext is ".jpg" or ".jpeg")
-            return length >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
-
-        if (ext == ".png")
-            return length >= 8
-                && header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47
-                && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A;
-
-        if (ext == ".webp")
-            return length >= 12
-                && header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46
-                && header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50;
-
-        return false;
+        if (len < 4) return false;
+        return ext.ToLowerInvariant() switch
+        {
+            ".jpg" or ".jpeg" => b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF,
+            ".png" => len >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47,
+            ".webp" => len >= 12 && b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46
+                       && b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50,
+            _ => false
+        };
     }
 }

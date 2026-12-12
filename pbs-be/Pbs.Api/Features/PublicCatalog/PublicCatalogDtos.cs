@@ -1,16 +1,13 @@
 namespace Pbs.Api.Features.PublicCatalog;
 
-public record BookingConfigDto(
-    int SlotBaseUnitMinutes,
-    int MinBookingLeadMins,
-    int MaxAdvanceBookingDays,
-    int MaxGroupSize,
-    int GuestMaxDurationMinutes,
-    int FreeCancelMinutes);
+public sealed record PublicClosureDto(
+    int ClosureId,
+    int? BranchId,
+    DateOnly ClosureDate,
+    DateOnly ClosureEndDate,
+    string Reason);
 
-public record PublicBranchClosureDto(int ClosureId, int? BranchId, DateOnly ClosureDate, string Reason);
-
-public record PublicBranchDto(
+public sealed record PublicBranchDto(
     int BranchId,
     string Code,
     string Name,
@@ -18,24 +15,36 @@ public record PublicBranchDto(
     string Phone,
     string OpenTime,
     string CloseTime,
-    List<PublicBranchClosureDto> UpcomingClosures);
+    List<PublicClosureDto> UpcomingClosures);
 
-public record PublicServiceItemDto(
+public sealed record PublicCategoryDto(int CategoryId, string Type, string Name, int DisplayOrder);
+
+public sealed record PublicServiceDto(
     int ServiceId,
     int CategoryId,
     string Name,
     string? Description,
     string? ImageUrl,
     int DurationMinutes,
-    decimal Price);
+    decimal Price,
+    bool HasChemical);
 
-public record PublicServiceCategoryDto(
-    int CategoryId,
-    string Name,
-    int DisplayOrder,
-    List<PublicServiceItemDto> Services);
+public sealed record PublicCancelReasonDto(
+    int CancelReasonId,
+    string Code,
+    string Label,
+    string ApplicableTo,
+    bool HasViolation,
+    bool IsActive);
 
-public record PublicBarberDto(
+public sealed record PublicBootstrapDto(
+    Dictionary<string, string> BookingConfig,
+    List<PublicBranchDto> Branches,
+    List<PublicCategoryDto> Categories,
+    List<PublicServiceDto> Services,
+    List<PublicCancelReasonDto> CancelReasons);
+
+public sealed record PublicBarberDto(
     int BarberId,
     string FullName,
     string? AvatarUrl,
@@ -43,10 +52,9 @@ public record PublicBarberDto(
     string? Bio,
     List<int> ServiceIds);
 
-public record PublicBranchStockDto(int BranchId, string BranchName, int StockQuantity, bool InStock);
+public sealed record BranchStockDto(int BranchId, string BranchName, int StockQuantity);
 
-// Intentionally omits CostPrice per SPEC REQ-009..REQ-011
-public record PublicProductDto(
+public sealed record PublicProductDto(
     int ProductId,
     int CategoryId,
     string CategoryName,
@@ -55,33 +63,26 @@ public record PublicProductDto(
     string? Description,
     string? ImageUrl,
     decimal UnitPrice,
+    bool RequiresAge18,
+    bool IsPreorderable,
     bool InStock,
-    int TotalStock,
-    List<PublicBranchStockDto> BranchStocks);
+    int TotalStockQuantity,
+    List<BranchStockDto> BranchStocks,
+    int SoldCount = 0);
 
-public record PublicBlogPostListItemDto(
+public sealed record PublicPostSummaryDto(
     int PostId,
     string Slug,
     string Title,
     string? Summary,
     string? ThumbnailUrl,
-    string AuthorName,
     DateTime? PublishedAt);
 
-public record PublicBlogPostDetailDto(
+public sealed record PublicPostDetailDto(
     int PostId,
     string Slug,
     string Title,
     string? Summary,
     string Content,
     string? ThumbnailUrl,
-    string AuthorName,
     DateTime? PublishedAt);
-
-public record CancelReasonDto(
-    int CancelReasonId,
-    string Code,
-    string Label,
-    string ApplicableTo,
-    bool HasViolation,
-    bool IsActive);
