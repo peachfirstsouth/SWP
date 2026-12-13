@@ -1,0 +1,193 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.checkItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.dayList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.dayRow {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--a50);
+}
+
+.dayLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dayName {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.dayDate {
+  font-size: 0.85rem;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.shiftBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shiftToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink2);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.shiftToggle:hover {
+  background: var(--a100);
+  color: var(--ink);
+}
+
+.shiftToggleOn {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.weekStrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.weekDayBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  background: var(--a50);
+  color: var(--ink2);
+  cursor: pointer;
+  text-align: center;
+}
+
+.weekDayBtn:hover {
+  background: var(--a100);
+  color: var(--ink);
+}
+
+.weekDayBtnActive {
+  border-color: var(--cta);
+  background: rgba(212, 168, 83, 0.14);
+  color: var(--ink);
+}
+
+.weekDayCount {
+  font-size: 0.78rem;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 680px) {
+  .dayRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .weekStrip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.unreadRow {
+  background: rgba(212, 168, 83, 0.08);
+  border-left: 3px solid var(--accent);
+}
+
+/* Link trong nội dung (vd "Xem báo cáo" ở Thông báo): reset.css bỏ màu/gạch chân của mọi thẻ a */
+.inlineLink {
+  margin-left: 6px;
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.inlineLink:hover {
+  color: var(--ink);
+}
