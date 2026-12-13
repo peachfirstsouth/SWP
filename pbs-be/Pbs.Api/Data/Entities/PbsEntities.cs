@@ -1,31 +1,36 @@
 namespace Pbs.Api.Data.Entities;
 
-// 1. Organization & People (6 tables)
-public class Branch
+public sealed class Branch
 {
     public int BranchId { get; set; }
     public string Code { get; set; } = "";
     public string Name { get; set; } = "";
     public string Address { get; set; } = "";
     public string Phone { get; set; } = "";
-    public TimeSpan OpenTime { get; set; }
-    public TimeSpan CloseTime { get; set; }
+    public TimeOnly OpenTime { get; set; }
+    public TimeOnly CloseTime { get; set; }
+    public DateOnly? WalkInPausedDate { get; set; }
+    public string? HandoverNote { get; set; }
+    public DateOnly? HandoverDate { get; set; }
+    public int? HandoverByUserId { get; set; }
+    public int? HandoverAckByUserId { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class BranchClosure
+public sealed class BranchClosure
 {
     public int ClosureId { get; set; }
     public int? BranchId { get; set; }
     public DateOnly ClosureDate { get; set; }
+    public DateOnly ClosureEndDate { get; set; }
     public string Reason { get; set; } = "";
     public int CreatedByUserId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-public class User
+public sealed class User
 {
     public int UserId { get; set; }
     public string Role { get; set; } = "CUSTOMER";
@@ -42,7 +47,7 @@ public class User
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class AuthToken
+public sealed class AuthToken
 {
     public int AuthTokenId { get; set; }
     public int? UserId { get; set; }
@@ -54,19 +59,21 @@ public class AuthToken
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-public class Customer
+public sealed class Customer
 {
     public int CustomerId { get; set; }
     public int? UserId { get; set; }
     public string? GuestFullName { get; set; }
     public string? GuestMobilePhone { get; set; }
+    public string? AllergyTags { get; set; }
+    public string? AllergyNote { get; set; }
     public int CompletedBookingCount { get; set; }
     public DateTime? BlockedUntilAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class Barber
+public sealed class Barber
 {
     public int BarberId { get; set; }
     public string TierLevel { get; set; } = "JUNIOR";
@@ -76,8 +83,7 @@ public class Barber
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-// 2. Catalog & Capability (4 tables)
-public class Category
+public sealed class Category
 {
     public int CategoryId { get; set; }
     public string Type { get; set; } = "SERVICE";
@@ -88,7 +94,7 @@ public class Category
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class Service
+public sealed class Service
 {
     public int ServiceId { get; set; }
     public int CategoryId { get; set; }
@@ -97,18 +103,19 @@ public class Service
     public string? ImageUrl { get; set; }
     public int DurationMinutes { get; set; }
     public decimal Price { get; set; }
+    public bool HasChemical { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class BarberService
+public sealed class BarberService
 {
     public int BarberId { get; set; }
     public int ServiceId { get; set; }
 }
 
-public class Product
+public sealed class Product
 {
     public int ProductId { get; set; }
     public int CategoryId { get; set; }
@@ -118,13 +125,14 @@ public class Product
     public string? ImageUrl { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal CostPrice { get; set; }
+    public bool RequiresAge18 { get; set; }
+    public bool IsPreorderable { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-// 3. Bookings & Violations (4 tables)
-public class CancelReason
+public sealed class CancelReason
 {
     public int CancelReasonId { get; set; }
     public string Code { get; set; } = "";
@@ -134,7 +142,7 @@ public class CancelReason
     public bool IsActive { get; set; } = true;
 }
 
-public class Booking
+public sealed class Booking
 {
     public int BookingId { get; set; }
     public string BookingCode { get; set; } = "";
@@ -162,6 +170,7 @@ public class Booking
     public int? CancelReasonId { get; set; }
     public string? CustomerNote { get; set; }
     public string? BarberNote { get; set; }
+    public bool ChemicalAlertAck { get; set; }
     public DateTime? ConfirmedAt { get; set; }
     public DateTime? CheckedInAt { get; set; }
     public DateTime? CompletedAt { get; set; }
@@ -171,7 +180,7 @@ public class Booking
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class BookingService
+public sealed class BookingServiceItem
 {
     public int BookingServiceId { get; set; }
     public int BookingId { get; set; }
@@ -181,7 +190,16 @@ public class BookingService
     public decimal UnitPrice { get; set; }
 }
 
-public class Violation
+/// <summary>Giá trị hợp lệ của Violations.ViolationType — phải khớp CK_Violations_Type trong SQL.</summary>
+public static class ViolationTypes
+{
+    public const string NoShow = "NO_SHOW";
+    public const string LateCancel = "LATE_CANCEL";
+    public const string AbuseCancel = "ABUSE_CANCEL";
+    public const string StaffReport = "STAFF_REPORT";
+}
+
+public sealed class Violation
 {
     public int ViolationId { get; set; }
     public int CustomerId { get; set; }
@@ -194,8 +212,38 @@ public class Violation
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-// 4. POS, Inventory & Payments (5 tables)
-public class BranchInventory
+/// <summary>Staff/BM báo cáo khách vi phạm; Admin duyệt (sinh Violations STAFF_REPORT) hoặc từ chối.</summary>
+public sealed class CustomerReport
+{
+    public int ReportId { get; set; }
+    public int CustomerId { get; set; }
+    public int? BookingId { get; set; }
+    public int BranchId { get; set; }
+    public int ReportedByUserId { get; set; }
+    public string ReasonCode { get; set; } = "";
+    public string Note { get; set; } = "";
+    public string Status { get; set; } = CustomerReportStatuses.Pending;
+    public int? ReviewedByUserId { get; set; }
+    public string? ReviewNote { get; set; }
+    public DateTime? ReviewedAt { get; set; }
+    public int? ViolationId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+public static class CustomerReportStatuses
+{
+    public const string Pending = "PENDING";
+    public const string Approved = "APPROVED";
+    public const string Rejected = "REJECTED";
+}
+
+public static class CustomerReportReasons
+{
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
+        { "ABUSIVE", "FAKE_INFO", "SPAM_BOOKING", "OTHER" };
+}
+
+public sealed class BranchInventory
 {
     public int BranchId { get; set; }
     public int ProductId { get; set; }
@@ -203,7 +251,7 @@ public class BranchInventory
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class InventoryTransaction
+public sealed class InventoryTransaction
 {
     public int TransactionId { get; set; }
     public int BranchId { get; set; }
@@ -216,13 +264,16 @@ public class InventoryTransaction
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-public class Order
+public sealed class Order
 {
     public int OrderId { get; set; }
     public string OrderCode { get; set; } = "";
     public int BranchId { get; set; }
-    public int StaffUserId { get; set; }
+    public int? BookingId { get; set; }
+    public int? StaffUserId { get; set; }
     public int? CustomerId { get; set; }
+    public string Status { get; set; } = "COMPLETED";
+    public bool Age18Confirmed { get; set; }
     public decimal Subtotal { get; set; }
     public decimal DiscountAmount { get; set; }
     public string? DiscountReason { get; set; }
@@ -231,7 +282,7 @@ public class Order
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-public class OrderItem
+public sealed class OrderItem
 {
     public int OrderItemId { get; set; }
     public int OrderId { get; set; }
@@ -240,9 +291,10 @@ public class OrderItem
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal UnitCost { get; set; }
+    public string? PrepNote { get; set; }
 }
 
-public class Payment
+public sealed class Payment
 {
     public int PaymentId { get; set; }
     public int BranchId { get; set; }
@@ -258,17 +310,26 @@ public class Payment
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-// 5. Rosters & Leaves (6 tables)
-public class Shift
+public sealed class PayosPendingOrder
+{
+    public long OrderCode { get; set; }
+    public string Purpose { get; set; } = "";
+    public int BranchId { get; set; }
+    public string PayloadJson { get; set; } = "";
+    public DateTime ExpiresAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+public sealed class Shift
 {
     public int ShiftId { get; set; }
     public string Name { get; set; } = "";
-    public TimeSpan StartTime { get; set; }
-    public TimeSpan EndTime { get; set; }
+    public TimeOnly StartTime { get; set; }
+    public TimeOnly EndTime { get; set; }
     public bool IsActive { get; set; } = true;
 }
 
-public class WeeklyRoster
+public sealed class WeeklyRoster
 {
     public int RosterId { get; set; }
     public int BranchId { get; set; }
@@ -281,7 +342,7 @@ public class WeeklyRoster
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-public class RosterRequirement
+public sealed class RosterRequirement
 {
     public int RequirementId { get; set; }
     public int RosterId { get; set; }
@@ -291,7 +352,7 @@ public class RosterRequirement
     public int RequiredStaff { get; set; }
 }
 
-public class ShiftRegistration
+public sealed class ShiftRegistration
 {
     public int RegistrationId { get; set; }
     public int RosterId { get; set; }
@@ -301,7 +362,7 @@ public class ShiftRegistration
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-public class WorkSchedule
+public sealed class WorkSchedule
 {
     public int ScheduleId { get; set; }
     public int BranchId { get; set; }
@@ -310,9 +371,35 @@ public class WorkSchedule
     public DateOnly WorkDate { get; set; }
     public int ShiftId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime? AttendedAt { get; set; }
+    public int? AttendedByUserId { get; set; }
 }
 
-public class LeaveRequest
+public sealed class ManagerAttendance
+{
+    public int AttendanceId { get; set; }
+    public int UserId { get; set; }
+    public int BranchId { get; set; }
+    public DateOnly WorkDate { get; set; }
+    public DateTime AttendedAt { get; set; } = DateTime.Now;
+    public int AttendedByUserId { get; set; }
+}
+
+public sealed class ShiftSwapRequest
+{
+    public int SwapId { get; set; }
+    public int BranchId { get; set; }
+    public int RequesterUserId { get; set; }
+    public int TargetUserId { get; set; }
+    public int? FromScheduleId { get; set; }
+    public int? ToScheduleId { get; set; }
+    public string Status { get; set; } = "PENDING_PEER";
+    public string? Reason { get; set; }
+    public int? ReviewedByUserId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+public sealed class LeaveRequest
 {
     public int LeaveRequestId { get; set; }
     public int BranchId { get; set; }
@@ -327,8 +414,7 @@ public class LeaveRequest
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-// 6. Content & Policy (3 tables)
-public class BlogPost
+public sealed class BlogPost
 {
     public int PostId { get; set; }
     public string Slug { get; set; } = "";
@@ -345,7 +431,7 @@ public class BlogPost
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
 
-public class Notification
+public sealed class Notification
 {
     public int NotificationId { get; set; }
     public int UserId { get; set; }
@@ -357,7 +443,7 @@ public class Notification
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-public class PolicySetting
+public sealed class PolicySetting
 {
     public string PolicyKey { get; set; } = "";
     public string PolicyValue { get; set; } = "";
