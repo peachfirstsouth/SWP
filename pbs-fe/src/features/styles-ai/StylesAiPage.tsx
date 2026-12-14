@@ -1,322 +1,251 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { ChangeEvent, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
-import { catalogApi } from '../../api/catalog.api';
-import ui from '../../layouts/Layouts.module.css';
-import s from './StylesAiPage.module.css';
+import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
+import { getPublicBootstrap } from '../../api/catalog.api';
 import {
-  classifyFaceFromLandmarks,
+  classifyFromLandmarks,
   classifyFromQuiz,
   FACE_SHAPES,
-  HAIR_TYPES,
+  FaceShape,
+  HairTexture,
   recommendStyles,
-  type FaceRatios,
-  type FaceShape,
-  type HairType,
 } from './faceClassifier';
-
-let cachedLandmarker: FaceLandmarker | null = null;
-
-async function getOfflineLandmarker(): Promise<FaceLandmarker> {
-  if (cachedLandmarker) return cachedLandmarker;
-  const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
-  cachedLandmarker = await FaceLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: '/mediapipe/face_landmarker.task' },
-    runningMode: 'IMAGE',
-    numFaces: 1,
-  });
-  return cachedLandmarker;
-}
+import styles from './StylesAiPage.module.css';
 
 export function StylesAiPage() {
-  const navigate = useNavigate();
-  const servicesQ = useQuery({ queryKey: ['public-services'], queryFn: catalogApi.getServices });
-  const activeServices = (servicesQ.data ?? []).flatMap((c) => c.services);
-
-  const [showConsent, setShowConsent] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
   const [consented, setConsented] = useState(false);
-  const [mode, setMode] = useState<'scan' | 'quiz'>('scan');
-  const [cameraOn, setCameraOn] = useState(false);
-  const [scanning, setScanning] = useState(false);
+  const [mode, setMode] = useState<'ai' | 'quiz'>('ai');
+  const [hair, setHair] = useState<HairTexture>('straight');
+  const [faceShape, setFaceShape] = useState<FaceShape | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
 
-  const [detectedShape, setDetectedShape] = useState<FaceShape | null>(null);
-  const [ratios, setRatios] = useState<FaceRatios | null>(null);
-  const [overrideOpen, setOverrideOpen] = useState(false);
-  const [hairType, setHairType] = useState<HairType>('straight');
+  // Plan B 3-question quiz state
+  const [qLength, setQLength] = useState<'short' | 'balanced' | 'long'>('balanced');
+  const [qJaw, setQJaw] = useState<'soft' | 'angular' | 'pointed'>('soft');
+  const [qForehead, setQForehead] = useState<'wide' | 'even'>('even');
 
-  const [qForehead, setQForehead] = useState<'wide' | 'medium' | 'narrow'>('medium');
-  const [qJaw, setQJaw] = useState<'angular' | 'rounded' | 'pointed'>('rounded');
-  const [qLength, setQLength] = useState<'long' | 'balanced' | 'short'>('balanced');
+  const landmarkerRef = useRef<FaceLandmarker | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const boot = useQuery({
+    queryKey: ['public', 'bootstrap'],
+    queryFn: () => getPublicBootstrap(),
+    staleTime: 60_000,
+  });
 
-  const stopCamera = () => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    setCameraOn(false);
-  };
+  async function ensureLandmarker() {
+    if (landmarkerRef.current) return landmarkerRef.current;
+    const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
+    const lm = await FaceLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: '/mediapipe/face_landmarker.task' },
+      runningMode: 'IMAGE',
+      numFaces: 1,
+    });
+    landmarkerRef.current = lm;
+    return lm;
+  }
 
-  useEffect(() => () => stopCamera(), []);
-
-  const startCamera = async () => {
+  async function analyzeImageElement(img: HTMLImageElement) {
+    setBusy(true);
     setScanError(null);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-      streamRef.current = stream;
-      setCameraOn(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-    } catch {
-      setScanError('Không thể mở camera. Bạn có thể tải ảnh từ máy hoặc dùng Phương án B (3 câu hỏi nhanh).');
-    }
-  };
-
-  const analyzeImageElement = async (source: HTMLImageElement | HTMLCanvasElement) => {
-    setScanning(true);
-    setScanError(null);
-    try {
-      const landmarker = await getOfflineLandmarker();
-      const result = landmarker.detect(source);
+      const lm = await ensureLandmarker();
+      const result = lm.detect(img);
       if (!result.faceLandmarks || result.faceLandmarks.length === 0) {
-        setScanError('Không phát hiện khuôn mặt trong ảnh. Vui lòng chụp lại chính diện, đủ ánh sáng.');
+        setFaceShape(null);
+        setScanError('Không phát hiện được khuôn mặt rõ nét trong ảnh. Vui lòng chụp lại chính diện đủ sáng hoặc chuyển sang Chọn kiểu khuôn mặt.');
         return;
       }
-      const { shape, ratios: nextRatios } = classifyFaceFromLandmarks(result.faceLandmarks[0]);
-      setDetectedShape(shape);
-      setRatios(nextRatios);
-      setOverrideOpen(false);
+      setFaceShape(classifyFromLandmarks(result.faceLandmarks[0]));
     } catch {
-      setScanError('Không thể phân tích ảnh trên trình duyệt. Hãy thử tải ảnh khác hoặc dùng Phương án B.');
+      setScanError('Không thể khởi chạy bộ quét AI offline trên thiết bị này. Vui lòng chuyển sang Chọn kiểu khuôn mặt.');
     } finally {
-      setScanning(false);
+      setBusy(false);
     }
-  };
+  }
 
-  const handleCaptureCamera = async () => {
-    const video = videoRef.current;
-    if (!video || video.videoWidth === 0) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d')?.drawImage(video, 0, 0);
-    await analyzeImageElement(canvas);
-    stopCamera();
-  };
-
-  const handleFileChange = (file: File | undefined) => {
+  function onFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
     if (!file) return;
-    setScanError(null);
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => void analyzeImageElement(img);
-      img.src = String(reader.result);
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
+    const img = new Image();
+    img.onload = () => {
+      void analyzeImageElement(img);
     };
-    reader.readAsDataURL(file);
-  };
+    img.src = objectUrl;
+  }
 
-  const handleQuizSubmit = () => {
-    setDetectedShape(classifyFromQuiz(qForehead, qJaw, qLength));
-    setRatios(null);
-    setOverrideOpen(false);
-  };
+  function resolveServiceId(hint: string): number | undefined {
+    const services = boot.data?.services ?? [];
+    const match = services.find((s) => s.name.toLowerCase().includes(hint.toLowerCase()));
+    return match?.serviceId ?? services[0]?.serviceId;
+  }
 
-  const selectedMeta = FACE_SHAPES.find((f) => f.id === detectedShape) ?? null;
-  const recommendations = detectedShape ? recommendStyles(detectedShape, hairType, activeServices) : [];
+  const recommendations = faceShape ? recommendStyles(faceShape, hair) : [];
 
   return (
     <section>
-      <h1 className={ui.pageTitle}>Gợi ý Kiểu tóc bằng AI Offline</h1>
-      <p className={ui.pageLead}>
-        Phân tích dáng mặt hoàn toàn trên trình duyệt bằng MediaPipe — ảnh không rời khỏi thiết bị của bạn (0 request ảnh lên server).
+      <h1>Quét Mặt AI Gợi Ý Kiểu Tóc</h1>
+      <p>
+        Ảnh khuôn mặt của bạn được xử lý trực tiếp trên thiết bị và không lưu trữ hay gửi lên máy chủ.
       </p>
 
-      <div className={s.privacyBar}>
-        Cam kết quyền riêng tư (Nghị định 13/2023): Ảnh khuôn mặt chỉ xử lý tạm trong bộ nhớ trình duyệt, không lưu trữ và hoạt động ngay cả khi tắt mạng.
-      </div>
-
-      <div className={s.modeTabs}>
-        <button
-          type="button"
-          className={mode === 'scan' ? ui.btnPrimary : ui.btnSecondary}
-          onClick={() => {
-            setMode('scan');
-            if (!consented) setShowConsent(true);
-          }}
-        >
-          Quét mặt gợi ý kiểu tóc
-        </button>
-        <button
-          type="button"
-          className={mode === 'quiz' ? ui.btnPrimary : ui.btnSecondary}
-          onClick={() => {
-            stopCamera();
-            setMode('quiz');
-          }}
-        >
-          Phương án B: 3 câu hỏi nhanh (không cần camera)
-        </button>
-      </div>
-
-      {mode === 'scan' && consented && (
-        <div className={s.panel}>
-          <div className={s.cameraBox}>
-            {cameraOn && <video ref={videoRef} className={s.video} muted playsInline />}
-            <div className={s.btnRow}>
-              {!cameraOn ? (
-                <button type="button" className={ui.btnPrimary} onClick={() => void startCamera()}>
-                  Mở camera chụp ảnh
-                </button>
-              ) : (
-                <>
-                  <button type="button" className={ui.btnPrimary} onClick={() => void handleCaptureCamera()} disabled={scanning}>
-                    {scanning ? 'Đang phân tích...' : 'Chụp & phân tích'}
-                  </button>
-                  <button type="button" className={ui.btnSecondary} onClick={stopCamera}>Tắt camera</button>
-                </>
-              )}
-              <label className={ui.btnSecondary}>
-                Tải ảnh từ máy
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  hidden
-                  onChange={(e) => handleFileChange(e.target.files?.[0])}
-                />
-              </label>
-            </div>
-            {scanError && <div className={s.errorBox}>{scanError}</div>}
-          </div>
-        </div>
-      )}
-
-      {mode === 'quiz' && (
-        <div className={s.panel}>
-          <div className={s.quizGrid}>
-            <div>
-              <label className={s.fieldLabel} htmlFor="q-forehead">1. Độ rộng vùng trán</label>
-              <select id="q-forehead" className={s.select} value={qForehead} onChange={(e) => setQForehead(e.target.value as 'wide' | 'medium' | 'narrow')}>
-                <option value="wide">Trán rộng</option>
-                <option value="medium">Trán trung bình</option>
-                <option value="narrow">Trán hẹp</option>
-              </select>
-            </div>
-            <div>
-              <label className={s.fieldLabel} htmlFor="q-jaw">2. Đường quai hàm</label>
-              <select id="q-jaw" className={s.select} value={qJaw} onChange={(e) => setQJaw(e.target.value as 'angular' | 'rounded' | 'pointed')}>
-                <option value="angular">Vuông, góc cạnh</option>
-                <option value="rounded">Mềm, tròn</option>
-                <option value="pointed">Thon, cằm nhọn</option>
-              </select>
-            </div>
-            <div>
-              <label className={s.fieldLabel} htmlFor="q-length">3. Tỉ lệ chiều dài mặt</label>
-              <select id="q-length" className={s.select} value={qLength} onChange={(e) => setQLength(e.target.value as 'long' | 'balanced' | 'short')}>
-                <option value="long">Dài rõ rệt</option>
-                <option value="balanced">Cân đối</option>
-                <option value="short">Ngắn / tròn</option>
-              </select>
-            </div>
-          </div>
-          <button type="button" className={ui.btnPrimary} onClick={handleQuizSubmit}>
-            Xác định dáng mặt &amp; gợi ý kiểu tóc
-          </button>
-        </div>
-      )}
-
-      {selectedMeta && (
-        <div className={s.panel}>
-          <div className={s.btnRow}>
-            <div>
-              <h2 className={s.modalTitle}>Dáng mặt: {selectedMeta.label}</h2>
-              <p>{selectedMeta.hint}</p>
-              {ratios && (
-                <p className={s.ratios}>
-                  Tỉ lệ hình học: R1={ratios.r1LengthToCheek} · R2={ratios.r2JawToCheek} · R3={ratios.r3ForeheadToCheek} · R4={ratios.r4ForeheadToJaw}
-                </p>
-              )}
-            </div>
-            <button type="button" className={ui.btnSecondary} onClick={() => setOverrideOpen((v) => !v)}>
-              Đổi nếu sai
+      <div className={styles.layout}>
+        <div className={styles.panel}>
+          <div className={styles.btnRow}>
+            <button
+              type="button"
+              className={mode === 'ai' ? 'btn btnCta btnSm' : 'btn btnSm'}
+              onClick={() => {
+                setMode('ai');
+                if (!consented) setConsentOpen(true);
+              }}
+            >
+              Quét mặt gợi ý kiểu tóc
+            </button>
+            <button
+              type="button"
+              className={mode === 'quiz' ? 'btn btnCta btnSm' : 'btn btnSm'}
+              onClick={() => setMode('quiz')}
+            >
+              Chọn kiểu khuôn mặt
             </button>
           </div>
 
-          {overrideOpen && (
-            <div className={s.chips}>
-              {FACE_SHAPES.map((shape) => (
-                <button
-                  key={shape.id}
-                  type="button"
-                  className={shape.id === detectedShape ? s.chipActive : s.chip}
-                  onClick={() => {
-                    setDetectedShape(shape.id);
-                    setOverrideOpen(false);
-                  }}
-                >
-                  {shape.label}
-                </button>
-              ))}
+          <div className="field">
+            <label htmlFor="ai-hair">Chất tóc hiện tại của bạn</label>
+            <select id="ai-hair" value={hair} onChange={(e) => setHair(e.target.value as HairTexture)}>
+              <option value="straight">Tóc thẳng</option>
+              <option value="wavy">Tóc gợn sóng / xoăn</option>
+              <option value="thick">Tóc dày, cứng</option>
+              <option value="thin">Tóc mảnh, thưa</option>
+            </select>
+          </div>
+
+          {mode === 'ai' ? (
+            <>
+              {!consented ? (
+                <div className="alert">
+                  Nhấn &quot;Quét mặt gợi ý kiểu tóc&quot; để xác nhận đồng ý xử lý ảnh cục bộ trên thiết bị trước khi chọn ảnh.
+                </div>
+              ) : (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    capture="user"
+                    onChange={onFileChange}
+                  />
+                  {busy && <p>Đang phân tích tỉ lệ khuôn mặt cục bộ...</p>}
+                  {scanError && <div className="alert alertBad">{scanError}</div>}
+                  {previewUrl && <img src={previewUrl} alt="Ảnh quét mặt cục bộ" className={styles.preview} />}
+                </>
+              )}
+            </>
+          ) : (
+            <div className="formStack">
+              <div className="field">
+                <label htmlFor="q-len">1. Chiều dài khuôn mặt so với bề ngang gò má?</label>
+                <select id="q-len" value={qLength} onChange={(e) => setQLength(e.target.value as 'short' | 'balanced' | 'long')}>
+                  <option value="short">Ngắn, gần bằng chiều ngang</option>
+                  <option value="balanced">Cân đối</option>
+                  <option value="long">Dài hơn rõ rệt</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="q-jaw">2. Đường xương hàm và cằm của bạn?</label>
+                <select id="q-jaw" value={qJaw} onChange={(e) => setQJaw(e.target.value as 'soft' | 'angular' | 'pointed')}>
+                  <option value="soft">Mềm mại, bo tròn</option>
+                  <option value="angular">Vuông vức, góc cạnh</option>
+                  <option value="pointed">Thon nhọn dần về cằm</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="q-fh">3. Tỉ lệ vùng trán so với phần hàm?</label>
+                <select id="q-fh" value={qForehead} onChange={(e) => setQForehead(e.target.value as 'wide' | 'even')}>
+                  <option value="even">Tương đương nhau</option>
+                  <option value="wide">Trán rộng hơn phần hàm</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                className="btn btnCta"
+                onClick={() => setFaceShape(classifyFromQuiz(qLength, qJaw, qForehead))}
+              >
+                Xem kết quả dáng mặt
+              </button>
             </div>
           )}
-
-          <p className={s.fieldLabel}>Chọn chất tóc của bạn:</p>
-          <div className={s.chips}>
-            {HAIR_TYPES.map((ht) => (
-              <button
-                key={ht.id}
-                type="button"
-                className={ht.id === hairType ? s.chipActive : s.chip}
-                onClick={() => setHairType(ht.id)}
-              >
-                {ht.label}
-              </button>
-            ))}
-          </div>
-
-          <div className={s.resultGrid}>
-            {recommendations.map((rec) => (
-              <article key={rec.name} className={s.recCard}>
-                <div>
-                  <h3 className={s.recTitle}>{rec.name}</h3>
-                  <p>{rec.reason}</p>
-                </div>
-                <button
-                  type="button"
-                  className={ui.btnPrimary}
-                  onClick={() => navigate(rec.serviceId ? `/book?serviceId=${rec.serviceId}` : '/book')}
-                >
-                  Đặt kiểu này{rec.serviceName ? ` (${rec.serviceName})` : ''}
-                </button>
-              </article>
-            ))}
-          </div>
         </div>
-      )}
 
-      {showConsent && (
-        <div className={s.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="consent-title">
-          <div className={s.modal}>
-            <h2 id="consent-title" className={s.modalTitle}>Đồng ý xử lý ảnh trên trình duyệt</h2>
+        <div className={styles.panel}>
+          <h2>Kết quả &amp; Gợi ý kiểu tóc</h2>
+          {!faceShape ? (
+            <p>Hãy tải ảnh chính diện (hoặc chọn kiểu khuôn mặt) để nhận tối đa 3 kiểu tóc phù hợp nhất.</p>
+          ) : (
+            <>
+              <div className="alert alertOk">
+                <strong>{FACE_SHAPES[faceShape].label}</strong> — {FACE_SHAPES[faceShape].desc}
+              </div>
+
+              <div>
+                <p>Đổi nếu sai dáng mặt:</p>
+                <div className={styles.overrideRow}>
+                  {(Object.keys(FACE_SHAPES) as FaceShape[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={faceShape === key ? 'btn btnCta btnSm' : 'btn btnSm'}
+                      onClick={() => setFaceShape(key)}
+                    >
+                      {FACE_SHAPES[key].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {recommendations.map((rec) => {
+                const sid = resolveServiceId(rec.serviceHint);
+                return (
+                  <article key={rec.name} className={styles.recCard}>
+                    <h3>{rec.name}</h3>
+                    <p>{rec.reason}</p>
+                    <Link to={sid ? `/book?serviceId=${sid}` : '/book'} className="btn btnCta btnSm">
+                      Đặt kiểu này
+                    </Link>
+                  </article>
+                );
+              })}
+            </>
+          )}
+        </div>
+      </div>
+
+      {consentOpen && (
+        <div className={styles.modalOverlay} role="dialog" aria-modal="true">
+          <div className={styles.modalBox}>
+            <h2>Cam kết Quyền riêng tư</h2>
             <p>
-              Hệ thống sẽ sử dụng camera hoặc ảnh bạn chọn để đo tỉ lệ dáng mặt hoàn toàn offline bằng MediaPipe. Ảnh không bao giờ được gửi lên máy chủ hay lưu lại.
+              Tính năng Quét mặt AI xử lý <strong>trực tiếp ngay trên thiết bị của bạn</strong>. Ảnh khuôn mặt không bao giờ được gửi đi hoặc lưu trữ trên máy chủ.
             </p>
-            <div className={s.btnRow}>
+            <div className={styles.btnRow}>
               <button
                 type="button"
-                className={ui.btnPrimary}
+                className="btn btnCta"
                 onClick={() => {
                   setConsented(true);
-                  setShowConsent(false);
+                  setConsentOpen(false);
                 }}
               >
-                Đồng ý &amp; tiếp tục
+                Đồng ý &amp; Tiếp tục
               </button>
-              <button type="button" className={ui.btnSecondary} onClick={() => setShowConsent(false)}>
+              <button type="button" className="btn" onClick={() => setConsentOpen(false)}>
                 Từ chối
               </button>
             </div>
