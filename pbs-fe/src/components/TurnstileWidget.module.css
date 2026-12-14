@@ -1,0 +1,5 @@
+.wrap {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+}

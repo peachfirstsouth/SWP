@@ -2,31 +2,42 @@ using System.Security.Claims;
 
 namespace Pbs.Api.Common;
 
-public class CurrentUser(IHttpContextAccessor accessor)
+public sealed class CurrentUser(IHttpContextAccessor accessor)
 {
-    private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
+    private ClaimsPrincipal? User => accessor.HttpContext?.User;
 
-    public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated == true;
+    public bool IsAuthenticated => User?.Identity?.IsAuthenticated == true;
 
-    public int UserId => int.TryParse(Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
-        ? id
-        : throw new BusinessException("UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục.", 401);
+    public int UserId
+    {
+        get
+        {
+            var raw = User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? User?.FindFirstValue("sub");
+            return int.TryParse(raw, out var id)
+                ? id
+                : throw new BusinessException("UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục.", 401);
+        }
+    }
 
-    public string Role => Principal?.FindFirstValue(ClaimTypes.Role)
-        ?? throw new BusinessException("UNAUTHORIZED", "Không xác định được vai trò người dùng.", 401);
+    public string Role => User?.FindFirstValue(ClaimTypes.Role)
+        ?? throw new BusinessException("UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục.", 401);
 
-    public int? BranchId => int.TryParse(Principal?.FindFirstValue("branchId"), out var bid) ? bid : null;
+    public int? BranchId
+    {
+        get
+        {
+            var raw = User?.FindFirstValue("branchId");
+            return int.TryParse(raw, out var id) ? id : null;
+        }
+    }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-004, REQ-005
-    public void EnsureBranchAccess(int targetBranchId)
+    public void EnsureBranchAccess(int branchId)
     {
         if (Role == "ADMIN") return;
         if (Role is "BARBER" or "STAFF" or "BRANCH_MANAGER")
         {
-            if (BranchId != targetBranchId)
-                throw new BusinessException("FORBIDDEN_BRANCH", "Bạn không có quyền thao tác dữ liệu của chi nhánh khác.", 403);
-            return;
+            if (BranchId != branchId)
+                throw new BusinessException("FORBIDDEN_BRANCH", "Bạn không có quyền truy cập dữ liệu của chi nhánh này.", 403);
         }
-        throw new BusinessException("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.", 403);
     }
 }
