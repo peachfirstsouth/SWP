@@ -12,84 +12,116 @@ using Pbs.Api.Data.Entities;
 
 namespace Pbs.Api.Features.Auth;
 
-public class AuthService(
+public sealed class AuthService(
     AppDbContext db,
-    IConfiguration config,
+    PolicyService policies,
     IMemoryCache cache,
-    PolicyService policyService,
     IHttpClientFactory httpClientFactory,
+    IConfiguration config,
     IHostEnvironment env,
     ILogger<AuthService> logger)
 {
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-007, REQ-008
+    private const int AccessTokenMinutes = 30;
+    private const int RefreshTokenDays = 7;
+    private const int OtpMinutes = 5;
+
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-009
     public async Task<SendOtpResponse> SendOtpAsync(SendOtpRequest req, string clientIp, CancellationToken ct)
     {
-        var phone = req.MobilePhone.Trim();
-        var tokenType = req.Purpose.ToUpperInvariant() switch
+        var phone = NormalizePhone(req.MobilePhone);
+        if (string.IsNullOrWhiteSpace(phone) || phone.Length < 9 || phone.Length > 15)
+            throw new BusinessException("VALIDATION_ERROR", "Số điện thoại không hợp lệ.");
+
+        var tokenType = req.Purpose?.Trim().ToUpperInvariant() switch
         {
             "REGISTER" => "OTP_REGISTER",
             "RESET_PASSWORD" => "OTP_RESET",
-            _ => throw new BusinessException("VALIDATION_ERROR", "Mục đích OTP phải là REGISTER hoặc RESET_PASSWORD.", 400)
+            _ => throw new BusinessException("VALIDATION_ERROR", "Mục đích OTP phải là REGISTER hoặc RESET_PASSWORD.")
         };
 
+        // Verify Turnstile OUTSIDE any DB transaction (15s hard timeout)
         await VerifyTurnstileAsync(req.TurnstileToken, clientIp, ct);
 
         var now = DateTime.Now;
-        var cooldownCut = now.AddSeconds(-60);
-        if (await db.AuthTokens.AnyAsync(t => t.TargetPhone == phone && t.TokenType == tokenType && t.CreatedAt >= cooldownCut, ct))
+        var lastOtp = await db.AuthTokens
+            .AsNoTracking()
+            .Where(t => t.TargetPhone == phone && (t.TokenType == "OTP_REGISTER" || t.TokenType == "OTP_RESET"))
+            .OrderByDescending(t => t.CreatedAt)
+            .FirstOrDefaultAsync(ct);
+
+        if (lastOtp is not null && (now - lastOtp.CreatedAt).TotalSeconds < 60)
             throw new BusinessException("OTP_COOLDOWN", "Vui lòng đợi 60 giây trước khi gửi lại mã OTP.", 429);
 
         var todayStart = now.Date;
-        var phoneCountToday = await db.AuthTokens.CountAsync(
-            t => t.TargetPhone == phone && (t.TokenType == "OTP_REGISTER" || t.TokenType == "OTP_RESET") && t.CreatedAt >= todayStart, ct);
+        var phoneCountToday = await db.AuthTokens
+            .CountAsync(t => t.TargetPhone == phone && t.CreatedAt >= todayStart && (t.TokenType == "OTP_REGISTER" || t.TokenType == "OTP_RESET"), ct);
         if (phoneCountToday >= 5)
-            throw new BusinessException("OTP_DAILY_LIMIT_EXCEEDED", "Số điện thoại đã vượt giới hạn 5 mã OTP mỗi ngày.", 429);
+            throw new BusinessException("OTP_DAILY_LIMIT_EXCEEDED", "Số điện thoại đã vượt giới hạn 5 mã OTP trong ngày.", 429);
 
-        // shortcut: per-IP daily OTP limit kept in IMemoryCache (single EC2 process); move to Redis if scaled out
         var ipKey = $"otp:ip:{clientIp}:{todayStart:yyyyMMdd}";
-        var ipCount = cache.GetOrCreate(ipKey, e => { e.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1); return 0; });
+        var ipCount = cache.Get<int>(ipKey);
         if (ipCount >= 5)
-            throw new BusinessException("OTP_DAILY_LIMIT_EXCEEDED", "Địa chỉ IP đã vượt giới hạn 5 mã OTP mỗi ngày.", 429);
+            throw new BusinessException("OTP_DAILY_LIMIT_EXCEEDED", "Địa chỉ IP đã vượt giới hạn 5 mã OTP trong ngày.", 429);
 
-        var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        var otpCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         db.AuthTokens.Add(new AuthToken
         {
-            TokenHash = Sha256($"{tokenType}:{phone}:{otp}"),
+            UserId = null,
+            TokenHash = Sha256Hex($"{tokenType}:{phone}:{otpCode}"),
             TokenType = tokenType,
             TargetPhone = phone,
-            ExpiresAt = now.AddMinutes(5),
+            ExpiresAt = now.AddMinutes(OtpMinutes),
             CreatedAt = now
         });
         await db.SaveChangesAsync(ct);
-        cache.Set(ipKey, ipCount + 1, TimeSpan.FromDays(1));
+        cache.Set(ipKey, ipCount + 1, todayStart.AddDays(1) - now);
 
-        // shortcut: dev-only OTP logging; replace with SMS provider in Production
         if (env.IsDevelopment())
         {
-            logger.LogInformation("[DEV OTP] Phone={Phone} Purpose={Purpose} Code={Otp}", phone, tokenType, otp);
-            return new SendOtpResponse("Đã gửi mã OTP (chế độ Development).", 60, otp);
+            logger.LogInformation("[DEV OTP] Phone={Phone} Purpose={Purpose} Code={Code}", phone, tokenType, otpCode);
+            return new SendOtpResponse("Đã gửi mã OTP (chế độ dev).", OtpMinutes * 60, otpCode);
         }
-        return new SendOtpResponse("Đã gửi mã OTP về số điện thoại của bạn.", 60);
+
+        return new SendOtpResponse("Đã gửi mã OTP xác thực.", OtpMinutes * 60);
     }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-009, REQ-010
-    public async Task<AuthResponseDto> RegisterAsync(RegisterRequest req, CancellationToken ct)
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-011
+    public async Task<AuthTokenResponse> RegisterAsync(RegisterRequest req, CancellationToken ct)
     {
-        var phone = req.MobilePhone.Trim();
+        var fullName = req.FullName?.Trim() ?? "";
+        var phone = NormalizePhone(req.MobilePhone);
+        if (string.IsNullOrWhiteSpace(fullName))
+            throw new BusinessException("VALIDATION_ERROR", "Vui lòng nhập họ tên.");
+        if (string.IsNullOrWhiteSpace(phone) || phone.Length < 9 || phone.Length > 15)
+            throw new BusinessException("VALIDATION_ERROR", "Số điện thoại không hợp lệ.");
+        if (string.IsNullOrWhiteSpace(req.Password) || req.Password.Length < 6)
+            throw new BusinessException("VALIDATION_ERROR", "Mật khẩu phải có ít nhất 6 ký tự.");
+        if (string.IsNullOrWhiteSpace(req.OtpCode))
+            throw new BusinessException("INVALID_OTP", "Mã OTP không hợp lệ hoặc đã hết hạn.");
+
+        var now = DateTime.Now;
+        var otpHash = Sha256Hex($"OTP_REGISTER:{phone}:{req.OtpCode.Trim()}");
+
+        await using var tx = db.Database.IsRelational()
+            ? await db.Database.BeginTransactionAsync(ct)
+            : null;
+
         if (await db.Users.AnyAsync(u => u.MobilePhone == phone, ct))
             throw new BusinessException("PHONE_ALREADY_REGISTERED", "Số điện thoại này đã được đăng ký tài khoản.", 409);
 
-        var otpRow = await FindValidOtpAsync("OTP_REGISTER", phone, req.OtpCode.Trim(), ct);
-        var now = DateTime.Now;
-        var useTx = db.Database.IsRelational();
-        await using var tx = useTx ? await db.Database.BeginTransactionAsync(ct) : null;
+        var otp = await db.AuthTokens.FirstOrDefaultAsync(
+            t => t.TokenHash == otpHash && t.TokenType == "OTP_REGISTER" && t.TargetPhone == phone && t.RevokedAt == null && t.ExpiresAt > now,
+            ct);
+        if (otp is null)
+            throw new BusinessException("INVALID_OTP", "Mã OTP không đúng hoặc đã hết hạn.");
 
-        otpRow.RevokedAt = now;
+        otp.RevokedAt = now;
+
         var user = new User
         {
             Role = "CUSTOMER",
             BranchId = null,
-            FullName = req.FullName.Trim(),
+            FullName = fullName,
             MobilePhone = phone,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password, 11),
             IsActive = true,
@@ -99,233 +131,326 @@ public class AuthService(
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
 
-        // Merge existing Guest/Walk-in Customer record by phone so history & violations are preserved
-        var guestCustomer = await db.Customers
+        // Merge existing Guest/Walk-in Customer row by MobilePhone if present
+        var existingGuest = await db.Customers
             .FirstOrDefaultAsync(c => c.UserId == null && c.GuestMobilePhone == phone, ct);
-        if (guestCustomer is not null)
+        if (existingGuest is not null)
         {
-            guestCustomer.UserId = user.UserId;
-            guestCustomer.UpdatedAt = now;
+            existingGuest.UserId = user.UserId;
+            existingGuest.UpdatedAt = now;
         }
         else
         {
-            db.Customers.Add(new Customer { UserId = user.UserId, CreatedAt = now, UpdatedAt = now });
+            db.Customers.Add(new Customer
+            {
+                UserId = user.UserId,
+                CompletedBookingCount = 0,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
         }
 
-        var auth = await IssueTokensAsync(user, ct);
+        var (accessToken, refreshToken) = IssueTokenPair(user, now);
+        await db.SaveChangesAsync(ct);
         if (tx is not null) await tx.CommitAsync(ct);
-        return auth;
+
+        var profile = await BuildProfileAsync(user, ct);
+        return new AuthTokenResponse(accessToken, refreshToken, AccessTokenMinutes * 60, profile);
     }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-011, REQ-012
-    public async Task<AuthResponseDto> LoginAsync(LoginRequest req, CancellationToken ct)
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-013
+    public async Task<AuthTokenResponse> IssueTokenAsync(TokenRequest req, CancellationToken ct)
     {
-        var id = req.Identifier.Trim();
-        var user = await db.Users.FirstOrDefaultAsync(u => u.MobilePhone == id || (u.Email != null && u.Email == id), ct)
-            ?? throw new BusinessException("INVALID_CREDENTIALS", "Sai số điện thoại/email hoặc mật khẩu.", 401);
+        var grant = req.GrantType?.Trim().ToUpperInvariant();
+        return grant switch
+        {
+            "PASSWORD" => await LoginWithPasswordAsync(req.Identifier, req.Password, ct),
+            "REFRESH" => await RefreshTokenAsync(req.RefreshToken, ct),
+            _ => throw new BusinessException("VALIDATION_ERROR", "grantType phải là PASSWORD hoặc REFRESH.")
+        };
+    }
+
+    private async Task<AuthTokenResponse> LoginWithPasswordAsync(string? identifier, string? password, CancellationToken ct)
+    {
+        var id = identifier?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(password))
+            throw new BusinessException("INVALID_CREDENTIALS", "Thông tin đăng nhập không chính xác.", 401);
+
+        var user = await db.Users.FirstOrDefaultAsync(
+            u => u.MobilePhone == id || (u.Email != null && u.Email == id), ct);
+        if (user is null)
+            throw new BusinessException("INVALID_CREDENTIALS", "Thông tin đăng nhập không chính xác.", 401);
 
         if (!user.IsActive)
-            throw new BusinessException("ACCOUNT_DISABLED", "Tài khoản này đã bị vô hiệu hóa.", 403);
+            throw new BusinessException("ACCOUNT_DISABLED", "Tài khoản đã bị vô hiệu hóa.", 403);
 
         var now = DateTime.Now;
-        if (user.LockoutEndAt.HasValue && user.LockoutEndAt > now)
+        if (user.LockoutEndAt.HasValue && user.LockoutEndAt.Value > now)
             throw new BusinessException("ACCOUNT_LOCKED", "Tài khoản tạm khóa 5 phút do nhập sai mật khẩu quá 5 lần.", 429);
 
-        if (!BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
+        if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
         {
             user.FailedLoginCount += 1;
+            user.UpdatedAt = now;
             if (user.FailedLoginCount >= 5)
             {
                 user.LockoutEndAt = now.AddMinutes(5);
-                user.UpdatedAt = now;
                 await db.SaveChangesAsync(ct);
-                throw new BusinessException("ACCOUNT_LOCKED", "Tài khoản tạm khóa 5 phút do nhập sai mật khẩu quá 5 lần.", 429);
+                throw new BusinessException("ACCOUNT_LOCKED", "Tài khoản tạm khóa 5 phút do nhập sai mật khẩu 5 lần liên tiếp.", 429);
             }
-            user.UpdatedAt = now;
             await db.SaveChangesAsync(ct);
-            throw new BusinessException("INVALID_CREDENTIALS", "Sai số điện thoại/email hoặc mật khẩu.", 401);
+            throw new BusinessException("INVALID_CREDENTIALS", "Thông tin đăng nhập không chính xác.", 401);
         }
 
         user.FailedLoginCount = 0;
         user.LockoutEndAt = null;
         user.UpdatedAt = now;
-        return await IssueTokensAsync(user, ct);
+
+        var (accessToken, refreshToken) = IssueTokenPair(user, now);
+        await db.SaveChangesAsync(ct);
+
+        var profile = await BuildProfileAsync(user, ct);
+        return new AuthTokenResponse(accessToken, refreshToken, AccessTokenMinutes * 60, profile);
     }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-013, REQ-014
-    public async Task<AuthResponseDto> RefreshAsync(RefreshRequest req, CancellationToken ct)
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-014
+    private async Task<AuthTokenResponse> RefreshTokenAsync(string? rawRefreshToken, CancellationToken ct)
     {
-        var hash = Sha256(req.RefreshToken.Trim());
+        if (string.IsNullOrWhiteSpace(rawRefreshToken))
+            throw new BusinessException("INVALID_REFRESH_TOKEN", "Refresh token không hợp lệ.", 401);
+
         var now = DateTime.Now;
-        var tokenRow = await db.AuthTokens.FirstOrDefaultAsync(t => t.TokenHash == hash && t.TokenType == "REFRESH", ct);
-        if (tokenRow is null || tokenRow.RevokedAt is not null || tokenRow.ExpiresAt <= now || tokenRow.UserId is null)
-            throw new BusinessException("INVALID_REFRESH_TOKEN", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.", 401);
+        var hash = Sha256Hex(rawRefreshToken.Trim());
 
-        var user = await db.Users.FirstOrDefaultAsync(u => u.UserId == tokenRow.UserId && u.IsActive, ct)
-            ?? throw new BusinessException("ACCOUNT_DISABLED", "Tài khoản không còn hoạt động.", 403);
+        await using var tx = db.Database.IsRelational()
+            ? await db.Database.BeginTransactionAsync(ct)
+            : null;
 
-        var useTx = db.Database.IsRelational();
-        await using var tx = useTx ? await db.Database.BeginTransactionAsync(ct) : null;
-        tokenRow.RevokedAt = now;
-        var auth = await IssueTokensAsync(user, ct);
+        var existing = await db.AuthTokens.FirstOrDefaultAsync(
+            t => t.TokenHash == hash && t.TokenType == "REFRESH" && t.RevokedAt == null && t.ExpiresAt > now, ct);
+        if (existing is null || !existing.UserId.HasValue)
+            throw new BusinessException("INVALID_REFRESH_TOKEN", "Refresh token không hợp lệ hoặc đã hết hạn.", 401);
+
+        var user = await db.Users.FirstOrDefaultAsync(u => u.UserId == existing.UserId.Value, ct);
+        if (user is null || !user.IsActive)
+            throw new BusinessException("ACCOUNT_DISABLED", "Tài khoản không còn hoạt động.", 403);
+
+        existing.RevokedAt = now;
+        var (accessToken, newRefreshToken) = IssueTokenPair(user, now);
+        await db.SaveChangesAsync(ct);
         if (tx is not null) await tx.CommitAsync(ct);
-        return auth;
+
+        var profile = await BuildProfileAsync(user, ct);
+        return new AuthTokenResponse(accessToken, newRefreshToken, AccessTokenMinutes * 60, profile);
     }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-015, REQ-016
-    public async Task LogoutAsync(int userId, LogoutRequest req, CancellationToken ct)
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-016
+    public async Task RevokeTokenAsync(int userId, RevokeTokenRequest req, CancellationToken ct)
     {
-        var hash = Sha256(req.RefreshToken.Trim());
-        var tokenRow = await db.AuthTokens.FirstOrDefaultAsync(
-            t => t.TokenHash == hash && t.TokenType == "REFRESH" && t.UserId == userId && t.RevokedAt == null, ct);
-        if (tokenRow is not null)
+        if (string.IsNullOrWhiteSpace(req.RefreshToken)) return;
+        var hash = Sha256Hex(req.RefreshToken.Trim());
+        var token = await db.AuthTokens.FirstOrDefaultAsync(
+            t => t.UserId == userId && t.TokenHash == hash && t.TokenType == "REFRESH" && t.RevokedAt == null, ct);
+        if (token is not null)
         {
-            tokenRow.RevokedAt = DateTime.Now;
+            token.RevokedAt = DateTime.Now;
             await db.SaveChangesAsync(ct);
         }
     }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-017, REQ-018
-    public async Task ResetPasswordAsync(ResetPasswordRequest req, CancellationToken ct)
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-018
+    public async Task ResetPasswordAsync(PasswordResetRequest req, CancellationToken ct)
     {
-        var phone = req.MobilePhone.Trim();
+        var phone = NormalizePhone(req.MobilePhone);
+        if (string.IsNullOrWhiteSpace(req.NewPassword) || req.NewPassword.Length < 6)
+            throw new BusinessException("VALIDATION_ERROR", "Mật khẩu mới phải có ít nhất 6 ký tự.");
+        if (string.IsNullOrWhiteSpace(req.OtpCode))
+            throw new BusinessException("INVALID_OTP", "Mã OTP không hợp lệ.");
+
+        var now = DateTime.Now;
+        var otpHash = Sha256Hex($"OTP_RESET:{phone}:{req.OtpCode.Trim()}");
+
+        await using var tx = db.Database.IsRelational()
+            ? await db.Database.BeginTransactionAsync(ct)
+            : null;
+
         var user = await db.Users.FirstOrDefaultAsync(u => u.MobilePhone == phone, ct)
             ?? throw new BusinessException("USER_NOT_FOUND", "Không tìm thấy tài khoản với số điện thoại này.", 404);
 
-        var otpRow = await FindValidOtpAsync("OTP_RESET", phone, req.OtpCode.Trim(), ct);
-        var now = DateTime.Now;
-        var useTx = db.Database.IsRelational();
-        await using var tx = useTx ? await db.Database.BeginTransactionAsync(ct) : null;
+        var otp = await db.AuthTokens.FirstOrDefaultAsync(
+            t => t.TokenHash == otpHash && t.TokenType == "OTP_RESET" && t.TargetPhone == phone && t.RevokedAt == null && t.ExpiresAt > now,
+            ct)
+            ?? throw new BusinessException("INVALID_OTP", "Mã OTP không đúng hoặc đã hết hạn.");
 
-        otpRow.RevokedAt = now;
+        otp.RevokedAt = now;
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword, 11);
         user.FailedLoginCount = 0;
         user.LockoutEndAt = null;
         user.UpdatedAt = now;
 
-        var activeRefresh = await db.AuthTokens
+        var activeRefreshes = await db.AuthTokens
             .Where(t => t.UserId == user.UserId && t.TokenType == "REFRESH" && t.RevokedAt == null)
             .ToListAsync(ct);
-        foreach (var t in activeRefresh) t.RevokedAt = now;
+        foreach (var rt in activeRefreshes) rt.RevokedAt = now;
 
         await db.SaveChangesAsync(ct);
         if (tx is not null) await tx.CommitAsync(ct);
     }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-019
-    public async Task<MeProfileDto> GetMeAsync(int userId, CancellationToken ct)
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-020
+    public async Task<UserProfileDto> GetMeAsync(int userId, CancellationToken ct)
     {
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == userId, ct)
-            ?? throw new BusinessException("USER_NOT_FOUND", "Không tìm thấy tài khoản.", 404);
-
-        if (user.Role != "CUSTOMER")
-            return new MeProfileDto(user.UserId, user.Role, user.BranchId, user.FullName, user.MobilePhone, user.Email, user.AvatarUrl);
-
-        var customer = await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == userId, ct);
-        int violations90d = 0;
-        if (customer is not null)
-        {
-            var windowDays = await policyService.GetIntAsync("VIOLATION_WINDOW_DAYS", 90, ct);
-            var since = DateTime.Now.AddDays(-windowDays);
-            violations90d = await db.Violations.CountAsync(
-                v => v.CustomerId == customer.CustomerId && !v.IsExcused && v.CreatedAt >= since, ct);
-        }
-
-        return new MeProfileDto(
-            user.UserId, user.Role, user.BranchId, user.FullName, user.MobilePhone, user.Email, user.AvatarUrl,
-            violations90d, customer?.BlockedUntilAt, (customer?.CompletedBookingCount ?? 0) >= 1);
+            ?? throw new BusinessException("UNAUTHORIZED", "Tài khoản không tồn tại.", 401);
+        return await BuildProfileAsync(user, ct);
     }
 
-    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-021, REQ-022
-    public async Task<MeProfileDto> UpdateMeAsync(int userId, UpdateMeRequest req, CancellationToken ct)
+    // @ears .sdd/features/feat-002-be-fe-skeleton-auth/SPEC.md#REQ-022
+    public async Task<UserProfileDto> UpdateMeAsync(int userId, UpdateMeRequest req, CancellationToken ct)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.UserId == userId, ct)
-            ?? throw new BusinessException("USER_NOT_FOUND", "Không tìm thấy tài khoản.", 404);
+            ?? throw new BusinessException("UNAUTHORIZED", "Tài khoản không tồn tại.", 401);
 
-        user.FullName = req.FullName.Trim();
-        if (req.AvatarUrl is not null) user.AvatarUrl = string.IsNullOrWhiteSpace(req.AvatarUrl) ? null : req.AvatarUrl.Trim();
+        if (req.AllergyTags is not null && req.AllergyTags.Length > 200)
+            throw new BusinessException("VALIDATION_ERROR", "Thẻ dị ứng không được vượt quá 200 ký tự.");
+        if (req.AllergyNote is not null && req.AllergyNote.Length > 300)
+            throw new BusinessException("VALIDATION_ERROR", "Ghi chú dị ứng không được vượt quá 300 ký tự.");
 
-        if (!string.IsNullOrEmpty(req.NewPassword))
+        if (!string.IsNullOrWhiteSpace(req.FullName))
+            user.FullName = req.FullName.Trim();
+        if (req.AvatarUrl is not null)
+            user.AvatarUrl = string.IsNullOrWhiteSpace(req.AvatarUrl) ? null : req.AvatarUrl.Trim();
+
+        if (!string.IsNullOrWhiteSpace(req.NewPassword))
         {
-            if (string.IsNullOrEmpty(req.CurrentPassword) || !BCrypt.Net.BCrypt.Verify(req.CurrentPassword, user.PasswordHash))
-                throw new BusinessException("INVALID_CURRENT_PASSWORD", "Mật khẩu hiện tại không chính xác.", 400);
+            if (string.IsNullOrWhiteSpace(req.CurrentPassword) || !BCrypt.Net.BCrypt.Verify(req.CurrentPassword, user.PasswordHash))
+                throw new BusinessException("INVALID_CURRENT_PASSWORD", "Mật khẩu hiện tại không chính xác.");
+            if (req.NewPassword.Length < 6)
+                throw new BusinessException("VALIDATION_ERROR", "Mật khẩu mới phải có ít nhất 6 ký tự.");
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword, 11);
         }
 
-        user.UpdatedAt = DateTime.Now;
+        var now = DateTime.Now;
+        user.UpdatedAt = now;
+
+        if (user.Role == "CUSTOMER" && (req.AllergyTags is not null || req.AllergyNote is not null))
+        {
+            var customer = await db.Customers.FirstOrDefaultAsync(c => c.UserId == user.UserId, ct);
+            if (customer is null)
+            {
+                customer = new Customer { UserId = user.UserId, CreatedAt = now, UpdatedAt = now };
+                db.Customers.Add(customer);
+            }
+            if (req.AllergyTags is not null)
+                customer.AllergyTags = string.IsNullOrWhiteSpace(req.AllergyTags) ? null : req.AllergyTags.Trim();
+            if (req.AllergyNote is not null)
+                customer.AllergyNote = string.IsNullOrWhiteSpace(req.AllergyNote) ? null : req.AllergyNote.Trim();
+            customer.UpdatedAt = now;
+        }
+
         await db.SaveChangesAsync(ct);
-        return await GetMeAsync(userId, ct);
+        return await BuildProfileAsync(user, ct);
     }
 
-    private async Task<AuthToken> FindValidOtpAsync(string tokenType, string phone, string otpCode, CancellationToken ct)
+    private async Task<UserProfileDto> BuildProfileAsync(User user, CancellationToken ct)
     {
-        var hash = Sha256($"{tokenType}:{phone}:{otpCode}");
-        var now = DateTime.Now;
-        var row = await db.AuthTokens.FirstOrDefaultAsync(
-            t => t.TokenHash == hash && t.TokenType == tokenType && t.TargetPhone == phone, ct);
-        if (row is null || row.RevokedAt is not null || row.ExpiresAt <= now)
-            throw new BusinessException("INVALID_OTP", "Mã OTP không hợp lệ hoặc đã hết hạn.", 400);
-        return row;
+        if (user.Role != "CUSTOMER")
+        {
+            return new UserProfileDto(user.UserId, user.Role, user.BranchId, user.FullName, user.MobilePhone, user.Email, user.AvatarUrl);
+        }
+
+        var customer = await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == user.UserId, ct);
+        var windowDays = await policies.GetIntAsync("VIOLATION_WINDOW_DAYS", 90, ct);
+        var since = DateTime.Now.AddDays(-windowDays);
+        var violations = customer is null
+            ? 0
+            : await db.Violations.CountAsync(v => v.CustomerId == customer.CustomerId && !v.IsExcused && v.CreatedAt >= since, ct);
+
+        return new UserProfileDto(
+            user.UserId, user.Role, user.BranchId, user.FullName, user.MobilePhone, user.Email, user.AvatarUrl,
+            ViolationCount90d: violations,
+            BlockedUntilAt: customer?.BlockedUntilAt,
+            IsRegularCustomer: (customer?.CompletedBookingCount ?? 0) >= 1,
+            AllergyTags: customer?.AllergyTags,
+            AllergyNote: customer?.AllergyNote);
     }
 
-    private async Task<AuthResponseDto> IssueTokensAsync(User user, CancellationToken ct)
+    private (string AccessToken, string RefreshToken) IssueTokenPair(User user, DateTime now)
     {
-        var now = DateTime.Now;
-        var accessMinutes = config.GetValue("Jwt:AccessTokenMinutes", 30);
-        var refreshDays = config.GetValue("Jwt:RefreshTokenDays", 7);
-        var secret = config["Jwt:SecretKey"] ?? throw new InvalidOperationException("Missing Jwt:SecretKey");
-
+        var secret = config["Jwt:SecretKey"] ?? throw new InvalidOperationException("Jwt:SecretKey missing.");
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+            new(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
             new(ClaimTypes.Role, user.Role),
             new(ClaimTypes.Name, user.FullName)
         };
-        if (user.BranchId.HasValue) claims.Add(new Claim("branchId", user.BranchId.Value.ToString()));
+        if (user.BranchId.HasValue)
+            claims.Add(new Claim("branchId", user.BranchId.Value.ToString()));
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
-        var expiresAt = now.AddMinutes(accessMinutes);
+        var creds = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)), SecurityAlgorithms.HmacSha256);
         var jwt = new JwtSecurityToken(
             issuer: config["Jwt:Issuer"],
             audience: config["Jwt:Audience"],
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(accessMinutes),
-            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+            notBefore: DateTime.UtcNow,
+            expires: DateTime.UtcNow.AddMinutes(AccessTokenMinutes),
+            signingCredentials: creds);
         var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
 
         var rawRefresh = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
         db.AuthTokens.Add(new AuthToken
         {
             UserId = user.UserId,
-            TokenHash = Sha256(rawRefresh),
+            TokenHash = Sha256Hex(rawRefresh),
             TokenType = "REFRESH",
-            ExpiresAt = now.AddDays(refreshDays),
+            ExpiresAt = now.AddDays(RefreshTokenDays),
             CreatedAt = now
         });
-        await db.SaveChangesAsync(ct);
 
-        var summary = new UserSummaryDto(user.UserId, user.Role, user.BranchId, user.FullName, user.MobilePhone, user.Email, user.AvatarUrl);
-        return new AuthResponseDto(accessToken, rawRefresh, expiresAt, summary);
+        return (accessToken, rawRefresh);
     }
 
     private async Task VerifyTurnstileAsync(string? token, string clientIp, CancellationToken ct)
     {
         var secret = config["Turnstile:SecretKey"];
-        if (string.IsNullOrWhiteSpace(secret))
-        {
-            if (env.IsDevelopment()) return;
-            throw new BusinessException("CAPTCHA_INVALID", "Thiếu cấu hình xác thực CAPTCHA.", 400);
-        }
-        if (string.IsNullOrWhiteSpace(token))
-            throw new BusinessException("CAPTCHA_INVALID", "Vui lòng hoàn thành xác thực chống bot.", 400);
+        if (string.IsNullOrWhiteSpace(secret) && env.IsDevelopment())
+            return;
 
-        var client = httpClientFactory.CreateClient();
-        using var resp = await client.PostAsync("https://challenges.cloudflare.com/turnstile/v0/siteverify",
-            new FormUrlEncodedContent(new Dictionary<string, string> { ["secret"] = secret, ["response"] = token, ["remoteip"] = clientIp }), ct);
-        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
-        if (!doc.RootElement.TryGetProperty("success", out var ok) || !ok.GetBoolean())
-            throw new BusinessException("CAPTCHA_INVALID", "Xác thực chống bot không hợp lệ.", 400);
+        if (string.IsNullOrWhiteSpace(token))
+            throw new BusinessException("CAPTCHA_INVALID", "Vui lòng xác thực CAPTCHA.");
+
+        try
+        {
+            var client = httpClientFactory.CreateClient("Turnstile");
+            using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["secret"] = secret ?? "",
+                ["response"] = token,
+                ["remoteip"] = clientIp
+            });
+            using var resp = await client.PostAsync("turnstile/v0/siteverify", form, ct);
+            if (!resp.IsSuccessStatusCode)
+                throw new BusinessException("CAPTCHA_INVALID", "Không thể xác thực CAPTCHA.");
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            if (!doc.RootElement.TryGetProperty("success", out var ok) || !ok.GetBoolean())
+                throw new BusinessException("CAPTCHA_INVALID", "Xác thực CAPTCHA thất bại.");
+        }
+        catch (TaskCanceledException)
+        {
+            throw new BusinessException("EXTERNAL_SERVICE_TIMEOUT", "Hệ thống xác thực CAPTCHA phản hồi quá chậm, vui lòng thử lại.", 504);
+        }
+        catch (HttpRequestException)
+        {
+            throw new BusinessException("EXTERNAL_SERVICE_TIMEOUT", "Không thể kết nối dịch vụ xác thực CAPTCHA.", 502);
+        }
     }
 
-    private static string Sha256(string input) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input)));
+    private static string NormalizePhone(string? raw) => (raw ?? "").Trim().Replace(" ", "").Replace("-", "");
+
+    private static string Sha256Hex(string input)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+        return Convert.ToHexString(bytes);
+    }
 }
