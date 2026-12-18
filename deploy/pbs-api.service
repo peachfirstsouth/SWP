@@ -1,0 +1,27 @@
+[Unit]
+Description=Phantom Barber PBS ASP.NET Core API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/pbs-api
+ExecStart=/usr/bin/dotnet /opt/pbs-api/Pbs.Api.dll
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=pbs-api
+User=www-data
+Group=www-data
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5000
+Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
+Environment=TZ=Asia/Ho_Chi_Minh
+EnvironmentFile=/etc/pbs/pbs.env
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
