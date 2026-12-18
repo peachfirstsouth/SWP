@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="903" height="1142" viewBox="0 44 903 1142" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker><marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1"/></marker></defs>
+<rect x="0" y="44" width="903" height="1142" fill="#fff"/>
+<rect x="10" y="94" width="229" height="1082" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="239" y="94" width="436" height="1082" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="675" y="94" width="218" height="1082" fill="#fff" stroke="#000000" stroke-width="1"/>
+
+<rect x="10" y="60" width="229" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="124.5" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Customer</text>
+<rect x="239" y="60" width="436" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="457.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">PBS System</text>
+<rect x="675" y="60" width="218" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="784.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Reception Board (SignalR)</text>
+<circle cx="124.5" cy="134.0" r="11.0" fill="#000000"/>
+<rect x="34.0" y="206.0" width="181" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="124.5" y="222.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Select a booking and</text><text x="124.5" y="237.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">request reschedule</text>
+<polygon points="395.0,294.0 473.0,326.0 395.0,358.0 317.0,326.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="395.0" y="318.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Reschedule</text><text x="395.0" y="333.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">allowed?</text>
+<circle cx="599.0" cy="326.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="599.0" cy="326.0" r="7.0" fill="#000000"/>
+<text x="599.0" y="360.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">RESCHEDULE_TOO_LATE</text><text x="599.0" y="375.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">or limit reached</text>
+<rect x="300.0" y="398.0" width="190" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="395.0" y="414.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Return free slots</text><text x="395.0" y="429.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">on the same branch</text>
+<rect x="34.0" y="494.0" width="181" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="124.5" y="510.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Pick new StartAt and</text><text x="124.5" y="525.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">optional barber</text>
+<rect x="281.0" y="590.0" width="228" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="395.0" y="606.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Open DB transaction; re-check</text><text x="395.0" y="621.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">closure, overlap, 1-slot</text>
+<polygon points="395.0,678.0 460.0,710.0 395.0,742.0 330.0,710.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="395.0" y="702.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Slot</text><text x="395.0" y="717.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">free?</text>
+<circle cx="599.0" cy="710.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="599.0" cy="710.0" r="7.0" fill="#000000"/>
+<text x="599.0" y="744.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">SLOT_UNAVAILABLE</text>
+<rect x="252.5" y="782.0" width="285" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="395.0" y="798.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Update StartAt/EndAt; RescheduleCount</text><text x="395.0" y="813.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">+1; keep Lounge pre-order</text>
+<rect x="295.0" y="878.0" width="200" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="395.0" y="894.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Commit; broadcast</text><text x="395.0" y="909.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">ReceptionBoardChanged</text>
+<rect x="690.0" y="878.0" width="160" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="770.0" y="902.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Board refreshes</text>
+<rect x="293.5" y="974.0" width="203" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="395.0" y="998.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Reschedule confirmed</text>
+<circle cx="124.5" cy="1094.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="124.5" cy="1094.0" r="7.0" fill="#000000"/>
+<polyline points="124.5,145.0 124.5,206.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="215.0,230.0 395.0,230.0 395.0,294.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="395.0,358.0 395.0,398.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="473.0,326.0 587.0,326.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="300.0,422.0 124.5,422.0 124.5,494.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="215.0,518.0 395.0,518.0 395.0,590.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="395.0,638.0 395.0,678.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="395.0,742.0 395.0,782.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="460.0,710.0 587.0,710.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="395.0,830.0 395.0,878.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="495.0,902.0 690.0,902.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="395.0,926.0 395.0,974.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="293.5,998.0 124.5,998.0 124.5,1082.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<text x="416.1" y="378.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="530.0" y="315.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+<text x="416.1" y="762.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="523.5" y="699.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+</svg>

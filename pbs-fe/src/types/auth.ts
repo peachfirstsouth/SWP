@@ -1,17 +1,24 @@
+export type UserRole = 'CUSTOMER' | 'BARBER' | 'STAFF' | 'BRANCH_MANAGER' | 'ADMIN';
+
 export interface ApiError {
   code: string;
   message: string;
 }
 
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  error?: ApiError;
+export interface ApiMeta {
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
-export type UserRole = 'ADMIN' | 'BRANCH_MANAGER' | 'STAFF' | 'BARBER' | 'CUSTOMER';
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: ApiError;
+  meta?: ApiMeta;
+}
 
-export interface UserSummary {
+export interface UserProfile {
   userId: number;
   role: UserRole;
   branchId: number | null;
@@ -19,25 +26,18 @@ export interface UserSummary {
   mobilePhone: string;
   email: string | null;
   avatarUrl: string | null;
+  violationCount90d?: number | null;
+  blockedUntilAt?: string | null;
+  isRegularCustomer?: boolean | null;
+  allergyTags?: string | null;
+  allergyNote?: string | null;
 }
 
-export interface AuthResponse {
+export interface AuthTokenResponse {
   accessToken: string;
   refreshToken: string;
-  accessTokenExpiresAt: string;
-  user: UserSummary;
-}
-
-export interface MeProfile extends UserSummary {
-  violationCount90d: number | null;
-  blockedUntilAt: string | null;
-  isRegularCustomer: boolean | null;
-}
-
-export interface SendOtpResponse {
-  message: string;
-  cooldownSeconds: number;
-  devOtp?: string | null;
+  expiresInSeconds: number;
+  user: UserProfile;
 }
 
 export interface PolicyItem {

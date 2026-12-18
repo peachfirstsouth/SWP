@@ -1,0 +1,1013 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink3);
+  margin-bottom: 4px;
+}
+
+.handoverBar,
+.walkInForm,
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Bố cục 2 cột: Trái = Luồng lịch hẹn (70%), Phải = Ghế thợ + Gợi ý (30%) */
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.mainCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sideCol {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Thẻ lịch hẹn 3 vùng ngang: Giờ | Thông tin | Hành động */
+.cardUrgent {
+  border-left: 3px solid var(--bad);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 172px;
+  gap: 14px;
+  align-items: start;
+}
+
+.timeCol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeMain {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.timeSub {
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+.codeTag {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink2);
+}
+
+.timeFlag {
+  margin-top: 4px;
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px solid var(--bad);
+  border-radius: var(--radius-badge);
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.infoCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cardHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.customerLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.detailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--ink3);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.detailLink:hover {
+  color: var(--gold);
+}
+
+.customerName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.customerPhone {
+  font-size: 12px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.serviceLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.45;
+}
+
+.serviceNames {
+  color: var(--ink);
+}
+
+.sep {
+  color: var(--ink3);
+}
+
+.barberTag strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.priceTag {
+  font-weight: 600;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.actionCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.pickerAnchor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.pickerAnchor > button,
+.pickerAnchor > a {
+  width: 100%;
+  justify-content: center;
+}
+
+.barberPopover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 248px;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.popoverHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.popoverClose {
+  background: transparent;
+  border: 0;
+  color: var(--ink3);
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popoverClose:hover {
+  color: var(--ink);
+}
+
+.popoverList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.popoverItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.popoverItem:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--a100);
+}
+
+.popoverItem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.popoverItemMain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.popoverItemMain strong {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.popoverArrow {
+  color: var(--ink3);
+  flex-shrink: 0;
+}
+
+.popoverItem:hover .popoverArrow {
+  color: var(--gold);
+}
+
+.ghostActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ghostBtn {
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink3);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ghostBtn:hover:not(:disabled) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ghostBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ghostDanger {
+  color: var(--bad);
+}
+
+.ghostDanger:hover:not(:disabled) {
+  color: var(--bad);
+}
+
+.emptyState {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink3);
+  background: var(--surface);
+  border: 1px dashed var(--line2);
+  border-radius: var(--radius-md);
+}
+
+/* Bảng Ghế Thợ trực tiếp (cột phải) */
+.chairPanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chairHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chairTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chairStat {
+  font-size: 12px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.chairStat strong {
+  color: var(--ok);
+}
+
+.chairList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chairRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.chairDotFree,
+.chairDotBusy {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chairDotFree {
+  background: var(--ok);
+}
+
+.chairDotBusy {
+  background: var(--warn);
+}
+
+.chairInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.chairNameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chairNameRow strong {
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chairTier {
+  font-size: 10px;
+  padding: 1px 5px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-badge);
+  color: var(--ink3);
+  flex-shrink: 0;
+}
+
+.chairStatus {
+  font-size: 11px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gợi ý lên ghế sớm: nằm trong cột phải, nền trung tính + viền nhấn trái --gold */
+.pullUpBox {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pullUpToggle {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.pullUpTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pullUpCount {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--a100);
+  border: 1px solid var(--line2);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pullUpActionText {
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+.pullUpList {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pullUpCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.pullUpFlow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pullUpCustomer,
+.pullUpBarber {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pullUpBarber {
+  text-align: right;
+}
+
+.pullUpCustomer strong,
+.pullUpBarber strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.pullUpCustomer small,
+.pullUpBarber small {
+  font-size: 11px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.pullUpArrow {
+  flex-shrink: 0;
+  color: var(--ink3);
+}
+
+.pullUpReason {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink3);
+  line-height: 1.4;
+}
+
+@media (max-width: 1080px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sideCol {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 780px) {
+  .cardGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .timeCol {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    padding-right: 0;
+    padding-bottom: 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .codeTag,
+  .timeFlag {
+    margin-top: 0;
+  }
+}
+
+/* Icon semantic gọn (không tô nền toàn hộp) */
+.iconOk {
+  color: var(--ok);
+  flex-shrink: 0;
+}
+
+.iconWarn {
+  color: var(--warn);
+  flex-shrink: 0;
+}
+
+.iconBad {
+  color: var(--bad);
+  flex-shrink: 0;
+}
+
+.iconGold {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* Kiểm tra trước khi duyệt: nền trung tính + viền nhấn trái theo mức độ */
+.checkOk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.checkBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.checkBad {
+  border-left-color: var(--bad);
+}
+
+.checkBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.checkLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.checkLink {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.checkStatus {
+  margin-left: 6px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-badge);
+  color: var(--ink3);
+}
+
+.checkDetails {
+  padding-left: 20px;
+  color: var(--ink3);
+}
+
+.checkDetails summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.checkList {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.checkList li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.checkHint {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+.alertBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--bad);
+  border-radius: var(--radius-sm);
+  background: var(--bad-bg);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.cardChem {
+  border-color: var(--bad);
+}
+
+.chemBanner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--bad);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.loungeBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.handoverNoteBox {
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.handoverText {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.actionRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.tabsBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 240px;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.searchInput {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.tab {
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-pill);
+  color: var(--ink2);
+  padding: 7px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.tab:hover {
+  border-color: var(--gold);
+}
+
+.tabActive {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: var(--cta-ink);
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inlineSelect,
+.walkInForm input[type="text"],
+.walkInForm input[type="tel"],
+.textarea {
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 90px;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.badgeOk,
+.badgeWarn,
+.badgeBad {
+  margin-left: 6px;
+  font-size: 11px;
+  padding: 2px 6px;
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.badgeWarn {
+  border-color: var(--warn, #b45309);
+  color: var(--warn, #b45309);
+  background: var(--warn-bg, #fef3c7);
+}
+
+.badgeBad {
+  border-color: var(--bad);
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.meta {
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.errorText {
+  font-size: 13px;
+  color: var(--bad);
+}
+
+.okText {
+  font-size: 13px;
+  color: var(--ok);
+}
+
+.mutedNote {
+  font-size: 12px;
+  color: var(--ink3, var(--ink2));
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modalBox {
+  width: 100%;
+  max-width: 560px;
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modalField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.modalField input,
+.modalField textarea {
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="1286" viewBox="0 44 1220 1286" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker><marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1"/></marker></defs>
+<rect x="0" y="44" width="1220" height="1286" fill="#fff"/>
+<rect x="10" y="94" width="240" height="1226" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="250" y="94" width="240" height="1226" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="490" y="94" width="240" height="1226" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="730" y="94" width="480" height="1226" fill="#fff" stroke="#000000" stroke-width="1"/>
+
+<rect x="10" y="60" width="240" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="130.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Requester</text>
+<rect x="250" y="60" width="240" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="370.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Target Peer</text>
+<rect x="490" y="60" width="240" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="610.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Branch Manager / Admin</text>
+<rect x="730" y="60" width="480" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="970.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">PBS System</text>
+<circle cx="130.0" cy="134.0" r="11.0" fill="#000000"/>
+<rect x="19.5" y="210.0" width="221" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="130.0" y="226.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Propose a swap of two</text><text x="130.0" y="241.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">unattended shifts (HR-07)</text>
+<polygon points="895.0,302.0 1006.5,334.0 895.0,366.0 783.5,334.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="326.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Same branch and</text><text x="895.0" y="341.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">same role?</text>
+<circle cx="1076.5" cy="334.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="1076.5" cy="334.0" r="7.0" fill="#000000"/>
+<text x="1132.0" y="334.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Rejected</text>
+<rect x="791.5" y="410.0" width="207" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="426.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Create swap: PENDING_PEER;</text><text x="895.0" y="441.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">notify peer</text>
+<polygon points="370.0,502.0 445.0,534.0 370.0,566.0 295.0,534.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="370.0" y="526.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Peer</text><text x="370.0" y="541.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">accepts?</text>
+<rect x="830.0" y="510.0" width="130" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="526.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">PEER_REJECT:</text><text x="895.0" y="541.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">status REJECTED</text>
+<circle cx="1030.0" cy="534.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="1030.0" cy="534.0" r="7.0" fill="#000000"/>
+<rect x="816.5" y="610.0" width="157" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="626.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">PEER_ACCEPT: status</text><text x="895.0" y="641.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">PENDING_MANAGER</text>
+<polygon points="610.0,702.0 685.0,734.0 610.0,766.0 535.0,734.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="610.0" y="726.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Manager</text><text x="610.0" y="741.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">approves?</text>
+<rect x="830.0" y="710.0" width="130" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="726.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">MANAGER_REJECT:</text><text x="895.0" y="741.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">status REJECTED</text>
+<circle cx="1030.0" cy="734.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="1030.0" cy="734.0" r="7.0" fill="#000000"/>
+<rect x="756.0" y="810.0" width="278" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="826.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">One txn: no overlap, lunch break</text><text x="895.0" y="841.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">kept, not attended, no open bookings</text>
+<polygon points="895.0,902.0 973.0,934.0 895.0,966.0 817.0,934.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="926.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">All checks</text><text x="895.0" y="941.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">pass?</text>
+<circle cx="1043.0" cy="934.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="1043.0" cy="934.0" r="7.0" fill="#000000"/>
+<text x="1132.5" y="919.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">SHIFT_ATTENDED or</text><text x="1132.5" y="934.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">SWAP_BARBER_HAS_</text><text x="1132.5" y="949.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">ASSIGNED_BOOKINGS</text>
+<rect x="791.5" y="1010.0" width="207" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="895.0" y="1026.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Swap WorkSchedules.UserId;</text><text x="895.0" y="1041.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">notify both users</text>
+<rect x="42.5" y="1110.0" width="175" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="130.0" y="1126.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Swap approved;</text><text x="130.0" y="1141.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">schedules updated</text>
+<circle cx="130.0" cy="1234.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="130.0" cy="1234.0" r="7.0" fill="#000000"/>
+<polyline points="130.0,145.0 130.0,210.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="240.5,234.0 895.0,234.0 895.0,302.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="895.0,366.0 895.0,410.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="1006.5,334.0 1064.5,334.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="791.5,434.0 370.0,434.0 370.0,502.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="445.0,534.0 830.0,534.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="960.0,534.0 1018.0,534.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="370.0,566.0 370.0,634.0 816.5,634.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="895.0,658.0 895.0,680.0 610.0,680.0 610.0,702.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="685.0,734.0 830.0,734.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="960.0,734.0 1018.0,734.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="610.0,766.0 610.0,834.0 756.0,834.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="895.0,858.0 895.0,902.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="895.0,966.0 895.0,1010.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="973.0,934.0 1031.0,934.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="791.5,1034.0 130.0,1034.0 130.0,1110.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="130.0,1158.0 130.0,1222.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<text x="916.0" y="388.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="1035.5" y="323.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+<text x="637.5" y="523.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+<text x="593.2" y="623.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="757.5" y="723.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+<text x="683.0" y="823.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="916.0" y="988.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="1002.0" y="923.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="986" viewBox="0 44 910 986" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker><marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1"/></marker></defs>
+<rect x="0" y="44" width="910" height="986" fill="#fff"/>
+<rect x="10" y="94" width="270" height="926" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="280" y="94" width="620" height="926" fill="#fff" stroke="#000000" stroke-width="1"/>
+
+<rect x="10" y="60" width="270" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="145.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Staff / Branch Manager</text>
+<rect x="280" y="60" width="620" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="590.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">PBS System</text>
+<circle cx="145.0" cy="134.0" r="11.0" fill="#000000"/>
+<rect x="54.5" y="210.0" width="181" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="145.0" y="226.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Select CASH or PAYOS</text><text x="145.0" y="241.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">(PAY-01)</text>
+<polygon points="455.0,302.0 540.0,334.0 455.0,366.0 370.0,334.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="455.0" y="326.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Discount</text><text x="455.0" y="341.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">&gt; 0?</text>
+<circle cx="610.0" cy="334.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="610.0" cy="334.0" r="7.0" fill="#000000"/>
+<text x="717.0" y="326.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">400 DISCOUNT_DISABLED</text><text x="717.0" y="341.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">(vouchers turned off)</text>
+<polygon points="455.0,402.0 530.0,434.0 455.0,466.0 380.0,434.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="455.0" y="426.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Method =</text><text x="455.0" y="441.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">CASH?</text>
+<rect x="680.0" y="410.0" width="150" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="755.0" y="426.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">PAYOS: continue in</text><text x="755.0" y="441.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">BF-04b</text>
+<polygon points="455.0,502.0 530.0,534.0 455.0,566.0 380.0,534.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="455.0" y="534.0" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Purpose?</text>
+<rect x="291.0" y="596.0" width="328" height="76" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="455.0" y="619.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">BOOKING: insert Payments; status COMPLETED;</text><text x="455.0" y="634.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">commission snapshot; close Lounge order;</text><text x="455.0" y="649.0" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">deduct stock under UPDLOCK</text>
+<rect x="637.5" y="596.0" width="235" height="76" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="755.0" y="626.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">POS: deduct BranchInventories;</text><text x="755.0" y="641.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">insert Orders, Payments</text>
+<rect x="369.5" y="710.0" width="171" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="455.0" y="726.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Commit; broadcast</text><text x="455.0" y="741.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">ReceptionBoardChanged</text>
+<rect x="57.5" y="810.0" width="175" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="145.0" y="826.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Receipt shown;</text><text x="145.0" y="841.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">booking COMPLETED</text>
+<circle cx="145.0" cy="934.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="145.0" cy="934.0" r="7.0" fill="#000000"/>
+<polyline points="145.0,145.0 145.0,210.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="235.5,234.0 455.0,234.0 455.0,302.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="540.0,334.0 598.0,334.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="455.0,366.0 455.0,402.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="530.0,434.0 680.0,434.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="455.0,466.0 455.0,502.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="455.0,566.0 455.0,596.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="530.0,534.0 755.0,534.0 755.0,596.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="455.0,672.0 455.0,710.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="755.0,672.0 755.0,734.0 540.5,734.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="369.5,734.0 145.0,734.0 145.0,810.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="145.0,858.0 145.0,922.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<text x="569.0" y="323.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="472.7" y="384.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+<text x="605.0" y="423.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+<text x="476.1" y="484.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="489.4" y="581.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">BOOKING</text>
+<text x="642.5" y="523.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">POS</text>
+</svg>

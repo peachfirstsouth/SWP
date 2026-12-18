@@ -1,0 +1,35 @@
+# .agentignore — Phantom Barber (PBS)
+# Exclude secrets, build artifacts, dependencies, and VCS metadata from AI agents
+
+# Common / Secrets
+.git/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+appsettings.Production.json
+appsettings.Local.json
+
+# Backend (.NET / ASP.NET Core)
+pbs-be/**/bin/
+pbs-be/**/obj/
+pbs-be/**/*.user
+pbs-be/**/*.suo
+*.dll
+*.pdb
+
+# Frontend (Node.js / TypeScript / Vite)
+pbs-fe/node_modules/
+pbs-fe/dist/
+pbs-fe/build/
+pbs-fe/coverage/
+pbs-fe/*.tsbuildinfo
+
+# Media / Uploads / Temp
+uploads/
+*.log
+tmp/
+.sdd/updates/

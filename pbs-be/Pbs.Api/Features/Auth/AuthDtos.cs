@@ -1,54 +1,26 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace Pbs.Api.Features.Auth;
 
-public record SendOtpRequest(
-    [Required, Phone, StringLength(20, MinimumLength = 9)] string MobilePhone,
-    [Required] string Purpose, // REGISTER | RESET_PASSWORD
-    string? TurnstileToken = null);
+public sealed record SendOtpRequest(string MobilePhone, string Purpose, string? TurnstileToken);
 
-public record SendOtpResponse(string Message, int CooldownSeconds, string? DevOtp = null);
+public sealed record SendOtpResponse(string Message, int ExpiresInSeconds, string? DevOtp = null);
 
-public record RegisterRequest(
-    [Required, StringLength(150, MinimumLength = 2)] string FullName,
-    [Required, Phone, StringLength(20, MinimumLength = 9)] string MobilePhone,
-    [Required, StringLength(100, MinimumLength = 6)] string Password,
-    [Required, StringLength(6, MinimumLength = 6)] string OtpCode);
+public sealed record RegisterRequest(string FullName, string MobilePhone, string Password, string OtpCode);
 
-public record LoginRequest(
-    [Required, StringLength(150)] string Identifier,
-    [Required, StringLength(100)] string Password);
+public sealed record TokenRequest(string GrantType, string? Identifier, string? Password, string? RefreshToken);
 
-public record RefreshRequest([Required] string RefreshToken);
-public record LogoutRequest([Required] string RefreshToken);
+public sealed record RevokeTokenRequest(string RefreshToken);
 
-public record ResetPasswordRequest(
-    [Required, Phone, StringLength(20, MinimumLength = 9)] string MobilePhone,
-    [Required, StringLength(6, MinimumLength = 6)] string OtpCode,
-    [Required, StringLength(100, MinimumLength = 6)] string NewPassword);
+public sealed record PasswordResetRequest(string MobilePhone, string OtpCode, string NewPassword);
 
-public record UpdateMeRequest(
-    [Required, StringLength(150, MinimumLength = 2)] string FullName,
-    [StringLength(500)] string? AvatarUrl = null,
-    string? CurrentPassword = null,
-    [StringLength(100, MinimumLength = 6)] string? NewPassword = null);
+public sealed record UpdateMeRequest(
+    string? FullName,
+    string? AvatarUrl,
+    string? CurrentPassword,
+    string? NewPassword,
+    string? AllergyTags,
+    string? AllergyNote);
 
-public record UserSummaryDto(
-    int UserId,
-    string Role,
-    int? BranchId,
-    string FullName,
-    string MobilePhone,
-    string? Email,
-    string? AvatarUrl);
-
-public record AuthResponseDto(
-    string AccessToken,
-    string RefreshToken,
-    DateTime AccessTokenExpiresAt,
-    UserSummaryDto User);
-
-public record MeProfileDto(
+public sealed record UserProfileDto(
     int UserId,
     string Role,
     int? BranchId,
@@ -58,4 +30,12 @@ public record MeProfileDto(
     string? AvatarUrl,
     int? ViolationCount90d = null,
     DateTime? BlockedUntilAt = null,
-    bool? IsRegularCustomer = null);
+    bool? IsRegularCustomer = null,
+    string? AllergyTags = null,
+    string? AllergyNote = null);
+
+public sealed record AuthTokenResponse(
+    string AccessToken,
+    string RefreshToken,
+    int ExpiresInSeconds,
+    UserProfileDto User);

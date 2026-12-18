@@ -1,117 +1,125 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { catalogApi } from '../../api/catalog.api';
-import ui from '../../layouts/Layouts.module.css';
-import s from './CatalogPages.module.css';
+import { getBranchBarbers, getPublicBootstrap } from '../../api/catalog.api';
+import { getErrorMessage } from '../../api/client';
+import styles from './CatalogPages.module.css';
 
-const vnd = (n: number) => `${n.toLocaleString('vi-VN')}₫`;
+function formatVnd(n: number) {
+  return `${n.toLocaleString('vi-VN')}₫`;
+}
 
-export function BranchesPage() {
-  const branchesQ = useQuery({ queryKey: ['public-branches'], queryFn: catalogApi.getBranches });
-  const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null);
-  const activeBranchId = selectedBranchId ?? branchesQ.data?.[0]?.branchId ?? null;
-
-  const barbersQ = useQuery({
-    queryKey: ['public-barbers', activeBranchId],
-    queryFn: () => catalogApi.getBranchBarbers(activeBranchId!),
-    enabled: activeBranchId !== null,
+function BranchBarbersPanel({ branchId }: { branchId: number }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ['public', 'barbers', branchId],
+    queryFn: () => getBranchBarbers(branchId),
+    staleTime: 60_000,
   });
 
-  return (
-    <section>
-      <h1 className={ui.pageTitle}>Chi nhánh &amp; Đội ngũ Thợ</h1>
-      <p className={ui.pageLead}>
-        Chọn cơ sở để xem giờ mở cửa, lịch nghỉ lễ 14 ngày tới và danh sách thợ đang làm việc.
-      </p>
+  if (isLoading) return <p>Đang tải danh sách thợ...</p>;
+  const barbers = data ?? [];
+  if (barbers.length === 0) return <p>Chưa có thợ đang làm việc.</p>;
 
-      {branchesQ.isLoading && <p className={s.muted}>Đang tải danh sách chi nhánh...</p>}
-      <div className={s.gridTwo}>
-        {(branchesQ.data ?? []).map((b) => (
-          <article
-            key={b.branchId}
-            className={b.branchId === activeBranchId ? s.panelActive : s.panel}
-            onClick={() => setSelectedBranchId(b.branchId)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && setSelectedBranchId(b.branchId)}
-          >
-            <h2 className={s.itemTitle}>{b.name}</h2>
-            <p className={s.muted}>{b.address}</p>
-            <p className={s.num}>Giờ mở cửa: {b.openTime} – {b.closeTime}</p>
-            <p className={s.num}>Hotline: {b.phone}</p>
+  return (
+    <div className={styles.barberList}>
+      {barbers.map((b) => (
+        <div key={b.barberId} className={styles.barberItem}>
+          <span>{b.fullName}</span>
+          <span className="badge">{b.tierLevel}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function BranchesPage() {
+  const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['public', 'bootstrap'],
+    queryFn: () => getPublicBootstrap(),
+    staleTime: 60_000,
+  });
+
+  if (isLoading) return <p>Đang tải danh sách chi nhánh...</p>;
+  if (error) return <div className="alert alertBad">{getErrorMessage(error)}</div>;
+
+  const branches = data?.branches ?? [];
+
+  return (
+    <section className={styles.section}>
+      <h1>Hệ thống Chi nhánh</h1>
+      <p className={styles.lead}>Chọn chi nhánh để xem khung giờ mở cửa, lịch nghỉ lễ sắp tới và đội ngũ thợ cắt.</p>
+      <div className={styles.grid}>
+        {branches.map((b) => (
+          <article key={b.branchId} className={styles.card}>
+            <h2>{b.name}</h2>
+            <p>{b.address}</p>
+            <p className="tabular">Giờ mở cửa: {b.openTime} – {b.closeTime} · ĐT: {b.phone}</p>
             {b.upcomingClosures.length > 0 && (
-              <div className={s.closureList}>
-                <strong>Lịch nghỉ sắp tới:</strong>
-                {b.upcomingClosures.map((c) => (
-                  <div key={c.closureId}>{c.closureDate}: {c.reason}</div>
-                ))}
+              <div className="alert alertWarn">
+                Lịch nghỉ sắp tới: {b.upcomingClosures.map((c) => `${c.closureDate} (${c.reason})`).join(', ')}
               </div>
             )}
+            <button
+              type="button"
+              className="btn btnSm"
+              onClick={() => setSelectedBranchId(selectedBranchId === b.branchId ? null : b.branchId)}
+            >
+              {selectedBranchId === b.branchId ? 'Ẩn đội ngũ thợ' : 'Xem đội ngũ thợ'}
+            </button>
+            {selectedBranchId === b.branchId && <BranchBarbersPanel branchId={b.branchId} />}
           </article>
         ))}
       </div>
-
-      {activeBranchId && (
-        <div className={s.section}>
-          <div className={s.sectionHead}>
-            <h2 className={s.sectionTitle}>Đội ngũ thợ tại cơ sở</h2>
-            <Link to="/services" className={s.textLink}>Xem bảng giá dịch vụ</Link>
-          </div>
-          {barbersQ.isLoading && <p className={s.muted}>Đang tải danh sách thợ...</p>}
-          {!barbersQ.isLoading && (barbersQ.data ?? []).length === 0 && (
-            <p className={s.muted}>Chưa có thợ nào được phân công tại chi nhánh này.</p>
-          )}
-          <div className={s.gridThree}>
-            {(barbersQ.data ?? []).map((barber) => (
-              <article key={barber.barberId} className={s.barberCard}>
-                <span className={s.tierBadge}>{barber.tierLevel}</span>
-                <h3 className={s.itemTitle}>{barber.fullName}</h3>
-                {barber.bio && <p className={s.muted}>{barber.bio}</p>}
-                <p className={s.num}>Đảm nhận {barber.serviceIds.length} dịch vụ</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }
 
 export function ServicesPage() {
-  const servicesQ = useQuery({ queryKey: ['public-services'], queryFn: catalogApi.getServices });
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['public', 'bootstrap'],
+    queryFn: () => getPublicBootstrap(),
+    staleTime: 60_000,
+  });
+
+  if (isLoading) return <p>Đang tải bảng dịch vụ...</p>;
+  if (error) return <div className="alert alertBad">{getErrorMessage(error)}</div>;
+
+  const categories = (data?.categories ?? []).filter((c) => c.type === 'SERVICE');
+  const services = data?.services ?? [];
 
   return (
-    <section>
-      <h1 className={ui.pageTitle}>Bảng giá Dịch vụ</h1>
-      <p className={ui.pageLead}>
-        Mọi dịch vụ chuẩn hóa theo bội số 20 phút, minh bạch thời lượng và giá niêm yết toàn chuỗi.
-      </p>
+    <section className={styles.section}>
+      <h1>Bảng Dịch vụ</h1>
+      <p className={styles.lead}>Toàn bộ dịch vụ chuẩn hóa theo lưới 20 phút. Dịch vụ hóa chất hiển thị nhãn cảnh báo an toàn.</p>
 
-      {servicesQ.isLoading && <p className={s.muted}>Đang tải bảng giá...</p>}
-      {(servicesQ.data ?? []).map((cat) => (
-        <div key={cat.categoryId} className={s.section}>
-          <div className={s.sectionHead}>
-            <h2 className={s.sectionTitle}>{cat.name}</h2>
-            <Link to="/styles" className={s.textLink}>Chưa biết chọn kiểu? Thử AI quét mặt</Link>
+      {categories.map((cat) => {
+        const items = services.filter((s) => s.categoryId === cat.categoryId);
+        if (items.length === 0) return null;
+        return (
+          <div key={cat.categoryId}>
+            <h2 className={styles.catHead}>{cat.name}</h2>
+            <div className={styles.grid}>
+              {items.map((s) => (
+                <article key={s.serviceId} className={styles.card}>
+                  {s.imageUrl ? (
+                    <img src={s.imageUrl} alt={s.name} className={styles.media} />
+                  ) : (
+                    <div className={styles.placeholder}>PHANTOM</div>
+                  )}
+                  <h3>{s.name}</h3>
+                  <p>{s.description ?? 'Dịch vụ tiêu chuẩn tại Phantom Barber.'}</p>
+                  {s.hasChemical && <span className="badge badgeWarn">Có sử dụng hóa chất</span>}
+                  <div className={styles.priceRow}>
+                    <span className="tabular">{s.durationMinutes} phút · <strong>{formatVnd(s.price)}</strong></span>
+                    <Link to={`/book?serviceId=${s.serviceId}`} className="btn btnCta btnSm">Đặt ngay</Link>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-          <div className={s.tariffList}>
-            {cat.services.map((svc) => (
-              <div key={svc.serviceId} className={s.tariffRow}>
-                <div>
-                  <h3 className={s.itemTitle}>{svc.name}</h3>
-                  {svc.description && <p className={s.muted}>{svc.description}</p>}
-                </div>
-                <div className={s.tariffMeta}>
-                  <span className={s.num}>{svc.durationMinutes} phút</span>
-                  <span className={s.price}>{vnd(svc.price)}</span>
-                  <Link to={`/book?serviceId=${svc.serviceId}`} className={s.textLink}>Đặt lịch</Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </section>
   );
 }

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1142" viewBox="0 44 1080 1142" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker><marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1"/></marker></defs>
+<rect x="0" y="44" width="1080" height="1142" fill="#fff"/>
+<rect x="10" y="94" width="250" height="1082" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="260" y="94" width="540" height="1082" fill="#fff" stroke="#000000" stroke-width="1"/>
+<rect x="800" y="94" width="270" height="1082" fill="#fff" stroke="#000000" stroke-width="1"/>
+
+<rect x="10" y="60" width="250" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="135.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Staff / Branch Manager</text>
+<rect x="260" y="60" width="540" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="530.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">PBS System</text>
+<rect x="800" y="60" width="270" height="34" fill="#fff" stroke="#000000" stroke-width="1"/><text x="935.0" y="77.0" fill="#000000" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Admin</text>
+<circle cx="135.0" cy="134.0" r="11.0" fill="#000000"/>
+<rect x="20.5" y="206.0" width="229" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="135.0" y="222.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Open Customers (SCR-21)</text><text x="135.0" y="237.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">or Booking Detail (SCR-20)</text>
+<rect x="24.5" y="302.0" width="221" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="135.0" y="318.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Pick reason, describe the</text><text x="135.0" y="333.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">incident, submit (REC-08)</text>
+<polygon points="420.0,387.0 565.0,422.0 420.0,457.0 275.0,422.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="420.0" y="414.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Valid and no open</text><text x="420.0" y="429.5" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">report by this user?</text>
+<circle cx="705.0" cy="422.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="705.0" cy="422.0" r="7.0" fill="#000000"/>
+<text x="705.0" y="456.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">VALIDATION_ERROR or</text><text x="705.0" y="471.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">REPORT_ALREADY_PENDING</text>
+<rect x="295.0" y="494.0" width="250" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="420.0" y="510.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Save CustomerReports (PENDING);</text><text x="420.0" y="525.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">notify every active Admin</text>
+<rect x="816.5" y="590.0" width="237" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="935.0" y="606.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Open &quot;Staff reports&quot; tab</text><text x="935.0" y="621.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">(SCR-51, ADM-19) and review</text>
+<polygon points="935.0,678.0 1010.0,710.0 935.0,742.0 860.0,710.0" fill="#fff" stroke="#000000" stroke-width="1"/><text x="935.0" y="710.0" fill="#000000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Decision?</text>
+<rect x="295.0" y="782.0" width="250" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="420.0" y="798.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Add Violation STAFF_REPORT;</text><text x="420.0" y="813.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">optional BlockedUntilAt (N days)</text>
+<rect x="605.0" y="878.0" width="150" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="680.0" y="894.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Mark REJECTED</text><text x="680.0" y="909.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">(note required)</text>
+<rect x="295.0" y="974.0" width="250" height="48" rx="10" fill="#fff" stroke="#000000" stroke-width="1"/><text x="420.0" y="990.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Notify reporter</text><text x="420.0" y="1005.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">(CUSTOMER_REPORT_REVIEWED)</text>
+<circle cx="135.0" cy="1094.0" r="11.0" fill="#fff" stroke="#000000" stroke-width="1.5"/><circle cx="135.0" cy="1094.0" r="7.0" fill="#000000"/>
+<text x="135.0" y="1128.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">Reporter reads the</text><text x="135.0" y="1143.5" fill="#000000" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="central">result in Notifications</text>
+<polyline points="135.0,145.0 135.0,206.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="135.0,254.0 135.0,302.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="245.5,326.0 420.0,326.0 420.0,387.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="565.0,422.0 693.0,422.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="420.0,457.0 420.0,494.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="545.0,518.0 935.0,518.0 935.0,590.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="935.0,638.0 935.0,678.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="860.0,710.0 420.0,710.0 420.0,782.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="935.0,742.0 935.0,902.0 755.0,902.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="420.0,830.0 420.0,974.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="680.0,926.0 680.0,998.0 545.0,998.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<polyline points="295.0,998.0 135.0,998.0 135.0,1082.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#ar)" stroke-linejoin="round"/>
+<text x="629.0" y="411.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">No</text>
+<text x="441.1" y="475.5" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">Yes</text>
+<text x="640.0" y="699.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">APPROVE</text>
+<text x="845.0" y="891.0" fill="#000" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="central">REJECT</text>
+</svg>
